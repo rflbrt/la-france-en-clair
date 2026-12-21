@@ -4,7 +4,7 @@
   <url><loc>https://statpublique.netlify.app/confidentialite</loc><lastmod>2026-11-04</lastmod></url>
   <url><loc>https://statpublique.netlify.app/cgu</loc><lastmod>2026-11-04</lastmod></url>
   <url><loc>https://statpublique.netlify.app/contact</loc><lastmod>2026-11-09</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/60-ans-ou-plus/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/allocataires-de-minima-sociaux/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/allocataires-du-rsa/</loc><lastmod>2026-11-09</lastmod></url>
@@ -12,11 +12,11 @@
   <url><loc>https://statpublique.netlify.app/chiffres/charge-d-interets/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/chomage-comparaison-europeenne/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/chomage/</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/climat-des-affaires/</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/climat-des-affaires/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/combien-possedent-les-menages/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/confiance-des-menages/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/consommation-des-menages/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/creations-d-entreprises/</loc><lastmod>2026-11-23</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/creations-d-entreprises/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/croissance/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/deces/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/defaillances-d-entreprises/</loc><lastmod>2026-11-09</lastmod></url>
@@ -27,9 +27,9 @@
   <url><loc>https://statpublique.netlify.app/chiffres/depenses-de-retraite/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/depenses-publiques/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/dette-comparaison-europeenne/</loc><lastmod>2026-11-09</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/dette-par-habitant/</loc><lastmod>2026-11-09</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/dette-par-habitant/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/dette-publique-detenue-a-l-etranger/</loc><lastmod>2026-11-09</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/dette-publique/</loc><lastmod>2026-11-09</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/dette-publique/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/ecart-femmes-hommes/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/emploi-des-55-64-ans/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/emploi-salarie-prive/</loc><lastmod>2026-12-01</lastmod></url>
@@ -50,13 +50,13 @@
   <url><loc>https://statpublique.netlify.app/chiffres/niveau-de-vie-median/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/nombre-de-chomeurs/</loc><lastmod>2026-11-16</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/occupation-des-prisons/</loc><lastmod>2026-11-09</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/ordres-de-quitter-le-territoire/</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/ordres-de-quitter-le-territoire/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/ou-va-la-depense-publique/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/part-du-nucleaire/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/patrimoine-des-mieux-dotes/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/pauvrete-des-retraites/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/pension-moyenne/</loc><lastmod>2026-11-09</lastmod></url>
-  <url><loc>https://statpublique.netlify.app/chiffres/pib-par-habitant-comparaison-europeenne/</loc><lastmod>2026-11-09</lastmod></url>
+  <url><loc>https://statpublique.netlify.app/chiffres/pib-par-habitant-comparaison-europeenne/</loc><lastmod>2026-12-21</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/pib-par-habitant/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/pib/</loc><lastmod>2026-11-09</lastmod></url>
   <url><loc>https://statpublique.netlify.app/chiffres/poids-de-l-industrie/</loc><lastmod>2026-12-01</lastmod></url>
