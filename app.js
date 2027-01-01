@@ -223,7 +223,7 @@ function drawPicked() {
   var rows = g.lines.map(function (l) {
     var va = valueAt(l, a), vb = valueAt(l, b), name = g.lines.length > 1 ? '<span class="pick-name">' + esc(l.name) + "</span>" : "";
     if (va === undefined || vb === undefined) return '<div class="pick-row">' + name + '<span class="pick-values">Pas de chiffre à l\'une de ces dates.</span></div>';
-    return '<div class="pick-row">' + name + '<span class="pick-values">' + nb(num(va, dec) + u) + " → " + nb(num(vb, dec) + u) + '</span><div class="cmp-cells">' + cellsHtml(gapCells(va, vb, unit, dec)) + "</div></div>";
+    return '<div class="pick-row">' + name + '<span class="pick-values">' + nb(num(va, dec) + u) + ", puis " + nb(num(vb, dec) + u) + '</span><div class="cmp-cells">' + cellsHtml(gapCells(va, vb, unit, dec)) + "</div></div>";
   }).join("");
   // Pour une somme en euros, on rappelle ce qu'ont fait les prix
   var note = "", ya = a.slice(0, 4), yb = b.slice(0, 4), pa = priceYear(ya), pb = priceYear(yb);
@@ -236,7 +236,7 @@ function drawPicked() {
     }
     note = '<p class="pick-note">' + txt + "</p>";
   }
-  var title = nb(periodLabel(a)) + " → " + nb(periodLabel(b));
+  var title = nb(periodLabel(a)) + " à " + nb(periodLabel(b));
   var card = document.createElement("div");
   card.className = "pick-card";
   card.innerHTML = '<div class="pick-head"><b>' + title + '</b><button type="button" class="pick-clear" data-clear aria-label="Effacer la comparaison">×</button></div>' + rows + note;
@@ -473,7 +473,7 @@ function tile(i, cls, isHome) {
     (s ? '<span class="s">' + nb(s) + "</span>" : "") + (delta ? '<span class="p">' + nb(delta) + "</span>" : "") +
     (i.spark && can && !compact ? spark(i) : "") + (compact ? "" : vizRows(i)) +
     '<span class="foot-t"><a class="src" href="' + sourceUrl(i) + '">' + esc(i.o || "Insee") + ", " + nb(h.w.charAt(0).toLowerCase() + h.w.slice(1)) + "</a>" +
-    (can ? '<button class="more" type="button" aria-expanded="false">Historique <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>' : "") + "</span></article>";
+    (can ? '<button class="more" type="button" aria-expanded="false">Historique</button>' : "") + "</span></article>";
 }
 
 // --- Pour l'analyse : fiche technique, calculs, données et citation
@@ -754,7 +754,7 @@ function openChart(t) {
   var moreBtn = t.querySelector(".more");
   moreBtn.setAttribute("aria-expanded", "true");
   moreBtn.firstChild.textContent = "Fermer ";
-  t.insertAdjacentHTML("afterbegin", '<button type="button" class="back" data-back><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Retour aux chiffres</button>');
+  t.insertAdjacentHTML("afterbegin", '<button type="button" class="back" data-back>Retour aux chiffres</button>');
   var hasApi = i.views.some(function (v) { return v.lines.some(function (l) { return l.id && l.id.indexOf("ES_") !== 0; }); });
   var el = document.createElement("div");
   el.className = "history";
@@ -764,7 +764,7 @@ function openChart(t) {
     '<div class="seg" data-group="range">' + RANGES.filter(function (r) { return !r[0] || r[0] < span; }).map(function (r) { return '<button type="button" data-range="' + r[0] + '" aria-pressed="' + (r[0] === 0) + '">' + r[1] + "</button>"; }).join("") + "</div>" +
     '<div class="seg" data-group="calc" role="group" aria-label="Calcul"><button type="button" data-calc="" aria-pressed="true">Niveau</button><button type="button" data-calc="yoy" aria-pressed="false">Sur un an</button><button type="button" data-calc="pop" aria-pressed="false">Période à période</button></div></div>' +
     '<div class="picked" aria-live="polite"></div><div class="plot" tabindex="0" aria-label="Graphique. Flèches gauche et droite pour parcourir, Entrée pour choisir un point à comparer."></div><div class="legend chart-legend"></div>' +
-    '<a class="to-compare" href="#comparer">Comparer ce chiffre <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>' +
+    '<a class="to-compare" href="#comparer">Comparer ce chiffre</a>' +
     '<p class="chart-note">' + (i.ds ? "Source : Eurostat, jeu de données " + esc(i.ds) + ". Lu à l'ouverture du site. UE à 27 : Union européenne à 27 pays." : hasApi ? "Source : Insee, BDM, extraction du " + extractedOn + "." : "Source : " + esc(i.o || "Insee") + ", page indiquée sur la tuile. Mise à jour à la main.") + "</p>" +
     '<details class="chart-values"><summary>Voir les valeurs</summary><div class="scroll"><table class="chart-table"></table></div></details>' +
     '<details class="chart-values chart-tech"><summary>Fiche technique</summary><div class="tech"></div></details>' +
@@ -944,7 +944,7 @@ function cmpRankHtml(r) {
   var scores = r.rank.map(r.score).filter(isFinite), hi = Math.max.apply(null, scores.concat(0)), lo = Math.min.apply(null, scores.concat(0)), span = (hi - lo) || 1;
   return r.rank.map(function (s, n) {
     var v = r.score(s), start = isFinite(v) ? (Math.min(v, 0) - lo) / span * 100 : 0, width = isFinite(v) ? Math.max(Math.abs(v) / span * 100, .6) : 0, u = s.unit;
-    var from = s.ref ? "Base 100 en " + r.from + " → " + nb(num(s.b / s.a * 100, 1)) : nb(withUnit(s.a, u, s.dec)) + " → " + nb(withUnit(s.b, u, s.dec));
+    var from = s.ref ? "Base 100 en " + r.from + ", puis " + nb(num(s.b / s.a * 100, 1)) : nb(withUnit(s.a, u, s.dec)) + ", puis " + nb(withUnit(s.b, u, s.dec));
     var meta = s.ref ? [] : [s.rate ? (r.mode === "values" ? "" : signed(s.diff, 1) + " point" + (Math.abs(s.diff) >= 2 ? "s" : "")) : "Écart " + signed(s.diff, s.dec) + (u ? " " + u : "")];
     if (s.mult && !s.rate) meta.push("× " + num(s.mult, 2));
     return '<li><span class="cmp-rank">' + (n + 1) + '</span><div class="cmp-rank-body"><div class="cmp-rank-top"><span class="cmp-rank-name"><i class="cmp-dot' + (s.ref ? " ref" : "") + '" style="--dot:' + s.color + '"></i>' + esc(s.n) + "</span><b>" + nb(cmpGain(s, r)) + '</b></div><div class="cmp-bar"><i style="left:' + start.toFixed(1) + "%;width:" + width.toFixed(1) + "%;background:" + s.color + '"></i></div><p>' + from + (s.realise ? " (euros de " + r.to + ")" : "") + "</p>" + (meta.filter(Boolean).length ? "<p>" + nb(meta.filter(Boolean).join(" · ")) + "</p>" : "") + "</div></li>";
@@ -1415,7 +1415,7 @@ function renderSourceList() {
     total += rows.length;
     html += '<h4 class="src-theme">' + esc(THEMES[t].title) + "</h4>" + rows.map(function (i) {
       var h = headline(i);
-      return '<div class="src-row"><button type="button" class="src-name" data-goto="' + i.key + '" data-theme="' + t + '">' + esc(i.n) + '</button><span class="src-val">' + nb(h.f + (h.u && h.f.indexOf(h.u) < 0 ? " " + h.u : "")) + '</span><span class="src-when">' + nb(h.w) + '</span><span class="src-state">' + (isLive(i) ? '<i class="on"></i>Connecté' : "<i></i>Mis à jour à la main") + '</span><a class="src" href="' + sourceUrl(i) + '" rel="noopener">' + esc(i.o || "Insee") + "</a></div>";
+      return '<div class="src-row"><button type="button" class="src-name" data-goto="' + i.key + '" data-theme="' + t + '">' + esc(i.n) + '</button><span class="src-val">' + nb(h.f + (h.u && h.f.indexOf(h.u) < 0 ? " " + h.u : "")) + '</span><span class="src-when">' + nb(h.w) + '</span><span class="src-state">' + (isLive(i) ? 'Connecté' : "Mis à jour à la main") + '</span><a class="src" href="' + sourceUrl(i) + '" rel="noopener">' + esc(i.o || "Insee") + "</a></div>";
     }).join("");
   });
   box.innerHTML = html || '<p class="no-result">Aucun chiffre ne correspond.</p>';
@@ -1457,14 +1457,14 @@ function feedLabel(d) {
 function feedDelta(i) {
   var line = i.head || i.views[0].lines[0], pts = lineData(line);
   if (pts.length < 2) return "";
-  var a = pts[pts.length - 2][1], b = pts[pts.length - 1][1], unit = i.views[0].unit, arrow = b > a ? "↑ " : b < a ? "↓ " : "= ";
+  var a = pts[pts.length - 2][1], b = pts[pts.length - 1][1], unit = i.views[0].unit, arrow = b > a ? "+" : b < a ? "−" : "";
   if (unit === "%") { var d = Math.abs(b - a); return d < .05 ? "" : arrow + num(d, 1) + " point" + (d >= 2 ? "s" : ""); }
   if (a > 0 && b > 0) { var pc = Math.abs(b / a - 1) * 100; return pc < .05 ? "" : arrow + num(pc, 1) + " %"; }
   return "";
 }
 function feedCard(i, date, added) {
   var h = headline(i), t = feedThemeOf(i.key), fresh = date && (Date.now() - new Date(date).getTime()) < 7 * 864e5;
-  return '<button type="button" class="feed-card" data-goto="' + i.key + '" data-theme="' + t + '"><span class="feed-top"><span class="feed-theme"><svg class="ic" aria-hidden="true"><use href="#i-' + t + '"/></svg>' + esc(THEMES[t].title) + "</span>" + (fresh && !added ? '<span class="feed-new">Nouveau</span>' : "") + '</span><span class="feed-name">' + esc(i.n) + '</span><span class="feed-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="feed-meta">' + (added ? nb(h.w) : (feedDelta(i) ? "<b>" + nb(feedDelta(i)) + "</b> · " : "") + nb(h.w)) + "</span>" + (date ? '<span class="feed-date">Mis à jour le ' + nb(feedLabel(date)) + "</span>" : "") + "</button>";
+  return '<button type="button" class="feed-card" data-goto="' + i.key + '" data-theme="' + t + '"><span class="feed-name">' + esc(i.n) + '</span><span class="feed-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="feed-meta">' + (added ? nb(h.w) : (feedDelta(i) ? "<b>" + nb(feedDelta(i)) + "</b> · " : "") + nb(h.w)) + "</span>" + (date ? '<span class="feed-date">Mis à jour le ' + nb(feedLabel(date)) + (fresh && !added ? ', <b class="feed-new">nouveau</b>' : "") + "</span>" : "") + "</button>";
 }
 function renderFeed() {
   var box = document.getElementById("feed-list");
@@ -1504,7 +1504,7 @@ function initFeed() {
   });
 }
 
-// --- Plus ou moins ? Deux vrais chiffres, un seul est le plus haut.
+// --- Plus ou moins ? Deux chiffres, un seul est le plus haut.
 var GAME_SAME = [["gazole.0.0", "gazole.0.1"], ["naissances.0.0", "deces.0.0"], ["recettes.0.0", "depenses.0.0"], ["pauvrete.0.0", "chomage.0.0"]];
 var GAME_EU = ["esdette", "esdeficit", "eschom", "eselec", "esemp"];
 var GAME_YEARS = ["chomage.0.0", "naissances.0.0", "deces.0.0", "gazole.0.0", "baguette.0.0", "deficit.0.0", "pib.0.0", "dette.0.0", "ev.0.0", "fecondite.0.0", "smic.0.0", "taux.0.0"];
@@ -1645,7 +1645,7 @@ function yearRender() {
     var vals = cmpValues(e), ys = cmpYears(e), end = ys[ys.length - 1], a = vals[y], b = vals[end];
     if (a === undefined || y >= end) return;
     var rate = e.unit === "%", ratio = a > 0 && b > 0 ? b / a : null;
-    cards.push('<div class="year-card"><span class="year-name">' + esc(it.t) + "</span><b>" + (ratio && !rate ? nb("× " + num(ratio, ratio < 10 ? 2 : 1)) : nb(signed(b - a, e.dec))) + '</b><span class="year-meta">' + nb(withUnit(a, e.unit, e.dec)) + " en " + y + " → " + nb(withUnit(b, e.unit, e.dec)) + " en " + end + "</span></div>");
+    cards.push('<div class="year-card"><span class="year-name">' + esc(it.t) + "</span><b>" + (ratio && !rate ? nb("× " + num(ratio, ratio < 10 ? 2 : 1)) : nb(signed(b - a, e.dec))) + '</b><span class="year-meta">' + nb(withUnit(a, e.unit, e.dec)) + " en " + y + ", " + nb(withUnit(b, e.unit, e.dec)) + " en " + end + "</span></div>");
   });
   box.innerHTML = cards.join("");
   var note = YEAR_ITEMS.length + 1 - cards.length;
@@ -1671,7 +1671,7 @@ function rndRender() {
   else if (p0[1] > 0 && p1[1] > 0) since = signed((p1[1] / p0[1] - 1) * 100, 1) + " %";
   else since = signed(p1[1] - p0[1], view.dec) + (view.unit ? " " + view.unit : "");
   var text = typeof r.item.s === "function" ? r.item.s(lastOf) : r.item.s || "";
-  document.getElementById("rnd").innerHTML = '<span class="rnd-theme"><svg class="ic" aria-hidden="true"><use href="#i-' + r.theme + '"/></svg>' + esc(THEMES[r.theme].title) + '</span><span class="rnd-name">' + esc(r.item.n) + '</span><span class="rnd-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="rnd-meta">' + nb(h.w) + "</span>" + (text ? '<span class="rnd-text">' + nb(text) + "</span>" : "") + '<div class="rnd-chart">' + spark(r.item) + '</div><div class="rnd-since"><span>' + nb(periodLabel(p0[0])) + " → " + nb(periodLabel(p1[0])) + "</span><b>" + nb(since) + '</b></div><span class="game-next"><button type="button" class="game-go" id="rnd-next">Un autre</button><button type="button" class="cmp-toggle" data-goto="' + r.item.key + '" data-theme="' + r.theme + '">Voir ce chiffre</button></span>';
+  document.getElementById("rnd").innerHTML = '<span class="rnd-name">' + esc(r.item.n) + '</span><span class="rnd-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="rnd-meta">' + nb(h.w) + "</span>" + (text ? '<span class="rnd-text">' + nb(text) + "</span>" : "") + '<div class="rnd-chart">' + spark(r.item) + '</div><div class="rnd-since"><span>' + nb(periodLabel(p0[0])) + " à " + nb(periodLabel(p1[0])) + "</span><b>" + nb(since) + '</b></div><span class="game-next"><button type="button" class="game-go" id="rnd-next">Un autre</button><button type="button" class="cmp-toggle" data-goto="' + r.item.key + '" data-theme="' + r.theme + '">Voir ce chiffre</button></span>';
 }
 var playReady = false;
 function initPlay() {
@@ -1680,7 +1680,6 @@ function initPlay() {
   initGame();
   initYear();
   rndRender();
-  initMotion();
   playReady = true;
 }
 
@@ -1734,17 +1733,6 @@ function perFrame(fn) {
   };
   run.cancel = function () { last = null; };
   return run;
-}
-function initMotion() {
-  if (!MOTION_OK || !window.IntersectionObserver) return;
-  var seen = new IntersectionObserver(function (list) {
-    list.forEach(function (x) {
-      if (!x.isIntersecting) return;
-      seen.unobserve(x.target);
-      motion(x.target, RISE, { duration: 460 });
-    });
-  });
-  document.querySelectorAll(".feed .sec-head, .feed-card, .play-card, .foot-panel").forEach(function (el) { seen.observe(el); });
 }
 
 // --- Rendu
@@ -2008,7 +1996,7 @@ initPlay();
     if (state) return;
     state = "loading";
     var script = document.createElement("script");
-    script.src = "ask.js?v=51";
+    script.src = "ask.js?v=52";
     script.onload = function () {
       state = "ready";
       open.removeEventListener("click", early);

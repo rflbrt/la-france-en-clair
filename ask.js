@@ -389,7 +389,7 @@
     var r = calcPoint(ent, p.when);
     if (r.missing) return { html: calcMissing(r) };
     var v = r.v * p.factor;
-    return { ents: [ent], html: "<b>" + nb((p.whatif ? "Hypothèse : " : "") + calcName(ent) + " " + p.sign + " : " + calcFmt(r.kind, v, ent)) + "</b> <span>(" + nb(r.label) + ")</span>" + calcLine(ent, r) + calcSwapNote(ent) + (p.whatif ? '<span class="ask-note">Simple calcul à partir du dernier chiffre : ce n\'est pas une prévision.</span>' : ""), open: ent };
+    return { ents: [ent], html: "<b>" + nb((p.whatif ? "Hypothèse : " : "") + calcName(ent) + " " + p.sign + " : " + calcFmt(r.kind, v, ent)) + "</b> <span>(" + nb(r.label) + ")</span>" + calcLine(ent, r) + calcSwapNote(ent) + (p.whatif ? '<span class="ask-note">Calcul fait à partir du dernier chiffre : ce n\'est pas une prévision.</span>' : ""), open: ent };
   }
   // Diviser deux chiffres : part, montant par habitant, nombre de fois.
   function calcRatio(p) {
@@ -1027,7 +1027,7 @@
       pick(a[0]); pick(b[0]);
       var rate = en.e.unit === "%", diff = b[1] - a[1], change = rate ? signed(diff, en.e.dec) + " point" + (Math.abs(diff) >= 2 ? "s" : "") : a[1] > 0 && b[1] > 0 ? signed((b[1] / a[1] - 1) * 100, 1) + " %" : signed(diff, en.e.dec);
       var span = periodTime(b[0]) - periodTime(a[0]), yearly = !rate && a[1] > 0 && b[1] > 0 && span >= 2 ? '<span class="ask-note">' + nb("Soit " + signed((Math.pow(b[1] / a[1], 1 / span) - 1) * 100, 1) + " % par an en moyenne.") + "</span>" : "";
-      card("<b>" + nb(nameOf(en)) + " : " + nb(change) + "</b><span>" + nb(fmt(en, a[1])) + " (" + nb(periodLabel(a[0])) + ") → " + nb(fmt(en, b[1])) + " (" + nb(periodLabel(b[0])) + ")</span>" + yearly + sourceLine(en) + ignoredNote(p));
+      card("<b>" + nb(nameOf(en)) + " : " + nb(change) + "</b><span>" + nb(fmt(en, a[1])) + " (" + nb(periodLabel(a[0])) + "), puis " + nb(fmt(en, b[1])) + " (" + nb(periodLabel(b[0])) + ")</span>" + yearly + sourceLine(en) + ignoredNote(p));
       return true;
     }
     if (p.type === "dated") {
@@ -1120,7 +1120,7 @@
     if (code === "no-speech") return "Je n'ai rien entendu. Réessayez, ou écrivez votre question.";
     if (code === "audio-capture") return "Aucun micro détecté sur cet appareil.";
     if (code === "language-not-supported") return "Votre navigateur ne reconnaît pas le français à la voix.";
-    if (local) return "Le micro est bloqué car le site est ouvert comme un simple fichier. Il faut l'ouvrir depuis une adresse web. (code : " + code + ")";
+    if (local) return "Le micro est bloqué car le site est ouvert comme un fichier. Il faut l'ouvrir depuis une adresse web. (code : " + code + ")";
     if (code === "service-not-allowed") return "La reconnaissance vocale est désactivée. Sur Mac ou iPhone, activez Siri et la dictée dans les réglages, ou essayez Chrome. (code : " + code + ")";
     if (code === "not-allowed") return "Le micro est refusé. Autorisez-le pour ce site dans votre navigateur, puis réessayez. (code : " + code + ")";
     if (code === "network") return "Le service de reconnaissance vocale de votre navigateur ne répond pas. Essayez Chrome ou Safari. (code : " + code + ")";
