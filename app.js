@@ -1615,7 +1615,8 @@ function initGame() {
     if (!b) return;
     if (b.dataset.answer !== undefined) { gameAnswer(+b.dataset.answer); return; }
     if (b.id === "game-next") { game.q = null; gameRender(); motion(document.getElementById("game"), RISE, { duration: 260 }); return; }
-    if (b.id === "rnd-next") { rndRender(); motion(document.getElementById("rnd"), RISE, { duration: 260 }); motionLines(document.querySelector(".rnd-chart")); return; }
+    if (b.id === "day-ok") { dayAnswer(); return; }
+    if (b.id === "day-share") { dayShare(b); return; }
     if (b.dataset.goto) { goToResult({ theme: b.dataset.theme, item: itemByKey(b.dataset.goto) }); document.getElementById("stage").scrollIntoView(); }
   });
   gameRender();
@@ -1659,19 +1660,82 @@ function initYear() {
   yearRender();
 }
 
-// --- Un chiffre au hasard
-var rnd = { key: "" };
-function rndRender() {
-  var pool = [];
-  Object.keys(THEMES).forEach(function (t) { THEMES[t].items.forEach(function (i) { if (i.views && i.key !== rnd.key && lineData(i.views[0].lines[0]).length >= 3) pool.push({ theme: t, item: i }); }); });
-  var r = pool[Math.floor(Math.random() * pool.length)], h = headline(r.item);
-  rnd.key = r.item.key;
-  var view = r.item.views[0], pts = lineData(view.lines[0]), p0 = pts[Math.max(0, pts.length - 80)], p1 = pts[pts.length - 1], since = "";
-  if (view.unit === "%") { var dp = Math.abs(p1[1] - p0[1]) < .05 ? 0 : p1[1] - p0[1]; since = signed(dp, 1) + " point" + (Math.abs(dp) >= 2 ? "s" : ""); }
-  else if (p0[1] > 0 && p1[1] > 0) since = signed((p1[1] / p0[1] - 1) * 100, 1) + " %";
-  else since = signed(p1[1] - p0[1], view.dec) + (view.unit ? " " + view.unit : "");
-  var text = typeof r.item.s === "function" ? r.item.s(lastOf) : r.item.s || "";
-  document.getElementById("rnd").innerHTML = '<span class="rnd-name">' + esc(r.item.n) + '</span><span class="rnd-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="rnd-meta">' + nb(h.w) + "</span>" + (text ? '<span class="rnd-text">' + nb(text) + "</span>" : "") + '<div class="rnd-chart">' + spark(r.item) + '</div><div class="rnd-since"><span>' + nb(periodLabel(p0[0])) + " à " + nb(periodLabel(p1[0])) + "</span><b>" + nb(since) + '</b></div><span class="game-next"><button type="button" class="game-go" id="rnd-next">Un autre</button><button type="button" class="cmp-toggle" data-goto="' + r.item.key + '" data-theme="' + r.theme + '">Voir ce chiffre</button></span>';
+// --- La question du jour : la même pour tout le monde, une seule réponse par jour.
+// k : chiffre, t : intitulé s'il doit être plus précis, r : année donnée en repère, puis minimum, maximum et pas du curseur.
+var DAY_LIST = [
+  { k: "naissances.0.0", r: "2000", lo: 400000, hi: 1000000, st: 5000 }, { k: "baguette.0.0", t: "Prix du kilo de baguette", r: "2000", lo: 1, hi: 7, st: .05 },
+  { k: "esdette.0.0", t: "Dette publique en % du PIB", r: "2000", lo: 20, hi: 180, st: 1 }, { k: "ages.0.0", t: "Part des 60 ans ou plus dans la population", r: "2000", lo: 10, hi: 45, st: .5 },
+  { k: "smic.0.0", r: "2000", lo: 4, hi: 20, st: .1 }, { k: "eselec.0.0", t: "Prix du kilowattheure d'électricité", r: "2010", lo: .05, hi: .5, st: .005 },
+  { k: "fecondite.0.0", t: "Nombre d'enfants par femme", r: "2000", lo: 1, hi: 2.6, st: .01 }, { k: "chomage.0.0", r: "2000", lo: 2, hi: 16, st: .1 },
+  { k: "population.0.0", r: "1982", lo: 50, hi: 85, st: .5 }, { k: "gazole.0.0", r: "2000", lo: .5, hi: 3, st: .01 },
+  { k: "ev.0.0", t: "Espérance de vie des femmes", r: "2000", lo: 75, hi: 95, st: .1 }, { k: "creations.0.0", t: "Créations d'entreprises par mois", r: "2000", lo: 5000, hi: 160000, st: 1000 },
+  { k: "esemp.0.0", t: "Taux d'emploi des 55-64 ans", r: "2003", lo: 20, hi: 85, st: .5 }, { k: "deces.0.0", r: "2000", lo: 400000, hi: 900000, st: 5000 },
+  { k: "enr.0.0", t: "Part des énergies renouvelables dans la consommation", r: "2010", lo: 5, hi: 45, st: .5 }, { k: "pension.0.0", t: "Pension moyenne brute par mois", r: "2004", lo: 800, hi: 2600, st: 10 },
+  { k: "partindustrie.0.0", t: "Part de l'industrie dans l'économie", r: "1949", lo: 4, hi: 40, st: .5 }, { k: "epargne.0.0", t: "Part du revenu épargnée par les ménages", r: "2000", lo: 5, hi: 30, st: .1 },
+  { k: "pib.0.0", r: "2000", lo: 800, hi: 5000, st: 10 }, { k: "depenses.0.0", t: "Dépenses publiques en % du PIB", r: "2000", lo: 35, hi: 75, st: .5 },
+  { k: "medecins.0.0", r: "2012", lo: 150000, hi: 320000, st: 1000 }, { k: "taux.0.0", r: "1970", lo: 0, hi: 14, st: .05 },
+  { k: "occupation.0.0", r: "2012", lo: 80, hi: 170, st: .5 }, { k: "cambriolages.0.0", r: "2016", lo: 100000, hi: 400000, st: 1000 }
+];
+var DAY_KEY = "statpublique-jour";
+function dayNumber() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function dayStore(v) {
+  try {
+    if (v) localStorage.setItem(DAY_KEY, JSON.stringify(v));
+    return JSON.parse(localStorage.getItem(DAY_KEY) || "null") || {};
+  } catch (err) { return v || {}; }
+}
+function dayPick(day) {
+  cmpCatalog();
+  for (var n = 0; n < DAY_LIST.length; n++) {
+    var q = DAY_LIST[(day + n) % DAY_LIST.length], e = cmpByKey[q.k];
+    if (!e) continue;
+    var vals = cmpValues(e), ys = cmpYears(e), y = ys[ys.length - 1];
+    // Un chiffre sorti des limites du curseur rendrait la question impossible : on passe au suivant.
+    if (vals[q.r] !== undefined && y > q.r && vals[y] > q.lo && vals[y] < q.hi) return { q: q, e: e, y: y, v: vals[y], ref: vals[q.r] };
+  }
+  return null;
+}
+function dayName(x) { return x.q.t || x.e.n.replace(" : France", ""); }
+function dayGap(x, g) {
+  var d = Math.abs(g - x.v);
+  if (x.e.unit === "%") return num(d, 1) + " point" + (d >= 2 ? "s" : "");
+  return num(d / x.v * 100, 1) + " %";
+}
+function dayRender() {
+  var box = document.getElementById("day"), today = dayNumber(), x = dayPick(today), s = dayStore();
+  if (!x) { document.getElementById("jour").hidden = true; return; }
+  var name = dayName(x), done = s.d === today && typeof s.g === "number";
+  var alive = s.d === today || s.d === today - 1;
+  document.getElementById("day-streak").innerHTML = alive && s.s > 1 ? "<b>" + s.s + "</b> jours de suite" : "";
+  var ask = '<p class="game-q">' + nb(name + " : " + gameFmt(x.e, x.ref) + " en " + x.q.r + ". Et en " + x.y + " ?") + "</p>";
+  if (!done) {
+    var start = Math.min(x.q.hi, Math.max(x.q.lo, x.ref));
+    box.innerHTML = ask + '<output class="day-val" id="day-val" for="day-range">' + nb(gameFmt(x.e, start)) + '</output><input class="day-range" id="day-range" type="range" min="' + x.q.lo + '" max="' + x.q.hi + '" step="' + x.q.st + '" value="' + start + '" aria-label="Votre estimation"><button type="button" class="game-go" id="day-ok">Valider</button>';
+    return;
+  }
+  var off = Math.abs(s.g - x.v) / (x.q.hi - x.q.lo), theme = feedThemeOf(x.e.item.key);
+  box.innerHTML = ask + '<div class="day-res"><p><span>Votre réponse</span><b>' + nb(gameFmt(x.e, s.g)) + '</b></p><p class="day-true"><span>' + esc(x.e.item.o || "Insee") + ", " + x.y + "</span><b>" + nb(gameFmt(x.e, x.v)) + '</b></p></div><p class="game-result"><b>' + (off <= .04 ? "Très proche." : off <= .12 ? "Pas loin." : "Raté.") + "</b> Votre écart : " + nb(dayGap(x, s.g)) + '. Nouvelle question demain.</p><div class="day-chart">' + spark(x.e.item) + '</div><span class="game-next"><button type="button" class="game-go" id="day-share">Défier un ami</button><button type="button" class="cmp-toggle" data-goto="' + x.e.item.key + '" data-theme="' + theme + '">Voir ce chiffre</button></span>';
+}
+function dayAnswer() {
+  var s = dayStore(), today = dayNumber();
+  if (s.d === today) return;
+  dayStore({ d: today, g: +document.getElementById("day-range").value, s: s.d === today - 1 ? (s.s || 0) + 1 : 1 });
+  dayRender();
+  motionLines(document.querySelector(".day-chart"));
+}
+function dayShare(b) {
+  var x = dayPick(dayNumber()), s = dayStore();
+  if (!x || typeof s.g !== "number") return;
+  var text = "Question du jour (" + dayName(x) + ") : mon écart est de " + dayGap(x, s.g) + ". Et toi ?", url = "https://statpublique.netlify.app/#jour";
+  if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+  copyText(text + " " + url, b);
+}
+function initDay() {
+  document.getElementById("day").addEventListener("input", function (e) {
+    var x = dayPick(dayNumber());
+    if (x && e.target.id === "day-range") document.getElementById("day-val").innerHTML = nb(gameFmt(x.e, +e.target.value));
+  });
+  dayRender();
 }
 var playReady = false;
 function initPlay() {
@@ -1679,7 +1743,7 @@ function initPlay() {
   renderFeed();
   initGame();
   initYear();
-  rndRender();
+  initDay();
   playReady = true;
 }
 
@@ -1824,7 +1888,7 @@ function route() {
   }
   if (name === "qui") { document.getElementById("qui").scrollIntoView(); return; }
   if (name === "chiffres") { stage.scrollIntoView(); return; }
-  if (name === "questions") { activate("essentiel"); document.getElementById(name).scrollIntoView(); return; }
+  if (name === "questions" || name === "jour") { activate("essentiel"); document.getElementById(name).scrollIntoView(); return; }
   if (THEMES[name] || name === "essentiel") { activate(name); backToStage(); return; }
   activate("essentiel");
   window.scrollTo(0, 0);
@@ -1951,7 +2015,7 @@ function renderResults() {
   qBox.innerHTML = qFound.length ? qFound.map(function (r, n) {
     var h = headline(r.item), unit = h.u && h.f.indexOf(h.u) < 0 ? " " + h.u : "";
     return '<div class="result" id="q-r' + n + '" role="option" aria-selected="false" data-n="' + n + '"><svg class="ic" aria-hidden="true"><use href="#i-' + r.theme + '"/></svg><span class="result-name">' + markName(r.item.n, query) + '</span><span class="result-value">' + nb(h.f + unit) + '</span><span class="result-meta">' + esc(THEMES[r.theme].title) + " · " + nb(h.w) + "</span></div>";
-  }).join("") : '<p class="no-result">Aucun chiffre trouvé. Essayez un autre mot, comme « prix » ou « emploi ».</p>';
+  }).join("") : '<button type="submit" class="ask-row">Poser la question : « ' + esc(query.trim()) + ' »</button>';
   if (qBox.hidden) motion(qBox, POP, { duration: 200 });
   qBox.hidden = false;
   qInput.setAttribute("aria-expanded", "true");
@@ -1988,23 +2052,35 @@ document.addEventListener("click", function (e) { if (!e.target.closest("#search
 route();
 initPlay();
 
-// L'assistant pèse 95 Ko et sert peu : il se charge quand on approche du bouton Demander.
+// L'assistant pèse 95 Ko : il se charge une fois la page affichée, ou dès qu'on touche la recherche ou le micro.
 (function () {
-  var open = document.getElementById("ask-open"), state = "", pending = false;
+  var form = document.getElementById("ask-form"), mic = document.getElementById("ask-mic"), state = "", next = null;
   function load() {
     if (state) return;
     state = "loading";
     var script = document.createElement("script");
-    script.src = "ask.js?v=52";
+    script.src = "ask.js?v=53";
     script.onload = function () {
       state = "ready";
-      open.removeEventListener("click", early);
-      if (pending) { pending = false; open.click(); }
+      mic.removeEventListener("click", earlyMic);
+      if (next) { var run = next; next = null; run(); }
     };
-    script.onerror = function () { state = ""; pending = false; script.remove(); };
+    script.onerror = function () { state = ""; next = null; script.remove(); };
     document.body.appendChild(script);
   }
-  function early() { pending = true; load(); }
-  open.addEventListener("click", early);
-  ["pointerenter", "focus", "touchstart"].forEach(function (name) { open.addEventListener(name, load, { passive: true }); });
+  function whenReady(run) { if (state === "ready") run(); else { next = run; load(); } }
+  function earlyMic() { whenReady(function () { mic.click(); }); }
+  mic.addEventListener("click", earlyMic);
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = qInput.value.trim();
+    closeResults();
+    if (text) whenReady(function () { qInput.blur(); window.askSubmit(text); });
+  });
+  form.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-q]");
+    if (b) { qInput.value = b.dataset.q; whenReady(function () { window.askSubmit(b.dataset.q); }); }
+  });
+  ["pointerenter", "focusin", "touchstart"].forEach(function (name) { form.addEventListener(name, load, { passive: true }); });
+  window.addEventListener("load", function () { setTimeout(load, 1200); });
 })();

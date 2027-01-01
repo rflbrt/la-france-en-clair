@@ -25,9 +25,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 <script src="data.js?v=20261228" defer></script>
-<script src="app.js?v=54" defer></script>
+<script src="app.js?v=55" defer></script>
 <script src="site.js?v=51" defer></script>
 </head>
 <body>
@@ -54,34 +54,24 @@
     <section class="hero">
       <h1>Les statistiques publiques de la France</h1>
       <p>Dette, chômage, prix, population, retraites : les derniers chiffres de l'Insee, d'Eurostat et d'autres organismes publics.</p>
-      <div class="find">
-        <div class="search" id="search" role="search">
-          <label class="vh" for="q">Rechercher un chiffre</label>
+      <form class="find" id="ask-form" role="search">
+        <div class="search" id="search">
+          <label class="vh" for="q">Chercher un chiffre ou poser une question</label>
           <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="q" type="search" placeholder="Rechercher : dette, immigration, retraites, Smic…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">
+          <input id="q" type="search" enterkeyhint="search" placeholder="Posez votre question" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">
           <div class="results" id="q-results" role="listbox" aria-label="Résultats de la recherche" hidden></div>
         </div>
-        <div class="ask">
-          <button type="button" class="ask-btn" id="ask-open" aria-expanded="false" aria-controls="ask-panel">Demander</button>
-          <div class="ask-panel" id="ask-panel" hidden>
-            <form id="ask-form">
-              <label class="vh" for="ask-q">Posez votre question</label>
-              <input id="ask-q" type="text" placeholder="Posez votre question" autocomplete="off" autocapitalize="off" spellcheck="false">
-              <button type="button" class="ask-mic" id="ask-mic" aria-label="Parler" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
-              <button type="submit" class="ask-send" aria-label="OK, envoyer">OK</button>
-            </form>
-            <div id="ask-msg" aria-live="polite"></div>
-            <div class="ask-chips">
-              <button type="button" class="ask-chip" data-q="Inflation en 2015">Inflation en 2015</button>
-              <button type="button" class="ask-chip" data-q="Dette en 2010 et en 2020">Dette en 2010 et en 2020</button>
-              <button type="button" class="ask-chip" data-q="Comparer le Smic et la pension depuis 2015">Smic et pension depuis 2015</button>
-              <button type="button" class="ask-chip" data-q="50 % du PIB">50 % du PIB</button>
-              <button type="button" class="ask-chip" data-q="Dette par habitant">Dette par habitant</button>
-              <button type="button" class="ask-chip" data-q="Lien entre le chômage et l'inflation">Lien entre chômage et inflation</button>
-            </div>
+        <button type="button" class="ask-mic" id="ask-mic" aria-pressed="false" title="Poser la question à voix haute"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>Parler</span></button>
+        <div class="ask" id="ask-panel">
+          <div id="ask-msg" aria-live="polite"></div>
+          <div class="ask-chips">
+            <span>Par exemple :</span>
+            <button type="button" class="ask-chip" data-q="Inflation en 2015">Inflation en 2015</button>
+            <button type="button" class="ask-chip" data-q="Comparer le Smic et la pension depuis 2015">Smic et pension depuis 2015</button>
+            <button type="button" class="ask-chip" data-q="Dette par habitant">Dette par habitant</button>
           </div>
         </div>
-      </div>
+      </form>
     </section>
 
     <section class="stage" id="stage" aria-label="Chiffres par thème">
@@ -156,7 +146,7 @@
               <h3>Comment c'est fait</h3>
               <details class="src-method"><summary>Comment le site s'actualise</summary><div><p>La plupart des chiffres sont lus directement dans l'API publique de l'Insee, à chaque visite puis toutes les 30 minutes, et ceux d'Eurostat dans son API publique, à chaque visite. Ceux que l'API ne fournit pas (déficit annuel, pauvreté, salaires, pensions) et ceux des autres organismes publics sont mis à jour à la main. En cas de coupure, le site affiche la dernière copie enregistrée, actualisée automatiquement chaque semaine.</p></div></details>
           <details class="src-method"><summary>Un même chiffre, plusieurs versions</summary><div><p>La pension moyenne est de 1&nbsp;752&nbsp;€ bruts ou de 1&nbsp;626&nbsp;€ nets. Le second chiffre retire les prélèvements sociaux. Avant de comparer deux chiffres, il faut vérifier qu'ils mesurent la même chose, sur la même période et le même territoire.</p></div></details>
-          <details class="src-method"><summary>Comment répond le bouton Demander</summary><div><p>Il repère dans votre question le chiffre et la date, puis répond avec les données déjà affichées sur le site. Une question écrite reste dans votre navigateur. Si vous utilisez le micro, votre voix est transcrite par le service de reconnaissance de votre navigateur, qui peut l'envoyer à son éditeur, comme Google ou Apple. Si le chiffre n'est pas sur le site, il le dit au lieu d'inventer une réponse.</p></div></details>
+          <details class="src-method"><summary>Comment le site répond à vos questions</summary><div><p>Il repère dans votre question le chiffre et la date, puis répond avec les données déjà affichées sur le site. Une question écrite reste dans votre navigateur. Si vous utilisez le micro, votre voix est transcrite par le service de reconnaissance de votre navigateur, qui peut l'envoyer à son éditeur, comme Google ou Apple. Si le chiffre n'est pas sur le site, il le dit au lieu d'inventer une réponse.</p></div></details>
           <details class="src-method"><summary>Calculs faits par ce site</summary><div><p>Comparaison sur les graphiques et somme d'hier en euros d'aujourd'hui : l'écart, l'évolution et le multiplicateur sont calculés par ce site. L'effet des prix utilise le coefficient de transformation de l'euro publié par l'Insee ; pour une période plus courte que l'année, il reste approximatif.</p>
   <p>Dette par habitant : dette publique divisée par la population. Les deux chiffres ne portent pas exactement sur la même date.</p>
   <p>Charge d'intérêts : somme des quatre derniers trimestres. Elle peut différer un peu du chiffre annuel officiel.</p>
@@ -181,29 +171,21 @@
     </section>
   </div>
 
-  <section class="feed" aria-labelledby="feed-title">
-    <div class="sec-head">
-      <h2 id="feed-title">Autres chiffres récents</h2>
-      <div class="seg" id="feed-view" role="group" aria-label="Type de nouveautés"><button type="button" data-feed="maj" aria-pressed="true">Mis à jour</button><button type="button" data-feed="ajout" aria-pressed="false">Ajoutés au site</button></div>
-    </div>
-    <div class="feed-list" id="feed-list"></div>
-    <div class="feed-foot"><p id="feed-note"></p><button type="button" class="cmp-toggle" id="feed-more">Voir plus</button></div>
-  </section>
-
   <section class="play" aria-label="Jeux">
     <div class="play-col">
+    <div class="play-card day-card" id="jour">
+      <div class="sec-head">
+        <h2>La question du jour</h2>
+        <p class="game-score" id="day-streak"></p>
+      </div>
+      <div id="day" aria-live="polite"></div>
+    </div>
     <div class="play-card">
       <div class="sec-head">
         <h2>Plus ou moins ?</h2>
         <p class="game-score">Série <b id="game-streak">0</b> · Record <b id="game-best">0</b></p>
       </div>
       <div id="game"></div>
-    </div>
-    <div class="play-card rnd-card">
-      <div class="sec-head">
-        <h2>Un chiffre au hasard</h2>
-      </div>
-      <div class="rnd" id="rnd" aria-live="polite"></div>
     </div>
     </div>
     <div class="play-card">
@@ -216,6 +198,16 @@
       <p class="year-note" id="year-note"></p>
     </div>
   </section>
+
+  <section class="feed" aria-labelledby="feed-title">
+    <div class="sec-head">
+      <h2 id="feed-title">Autres chiffres récents</h2>
+      <div class="seg" id="feed-view" role="group" aria-label="Type de nouveautés"><button type="button" data-feed="maj" aria-pressed="true">Mis à jour</button><button type="button" data-feed="ajout" aria-pressed="false">Ajoutés au site</button></div>
+    </div>
+    <div class="feed-list" id="feed-list"></div>
+    <div class="feed-foot"><p id="feed-note"></p><button type="button" class="cmp-toggle" id="feed-more">Voir plus</button></div>
+  </section>
+
   <section class="faq" id="questions" aria-labelledby="faq-title">
     <div class="sec-head"><h2 id="faq-title">Questions fréquentes</h2></div>
     <div class="faq-list">

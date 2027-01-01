@@ -957,7 +957,7 @@
     if (c.hidden) { c.hidden = false; motion(c, RISE, { duration: 240 }); }
   }
   function panelMsg(html) { document.getElementById("ask-msg").innerHTML = html; }
-  function closePanel() { if (hearing) hearing.abort(); if (voiceRec) { voiceStage = "cancel"; stopVoiceRec(); } document.getElementById("ask-panel").hidden = true; document.getElementById("ask-open").setAttribute("aria-expanded", "false"); }
+  function closePanel() { if (hearing) hearing.abort(); if (voiceRec) { voiceStage = "cancel"; stopVoiceRec(); } panelMsg(""); closeResults(); }
   function sourceLine(ent) { return '<span class="ask-src">Source : ' + esc(ent.item.o || "Insee") + "</span>"; }
   function ignoredNote(p) {
     var bits = [];
@@ -1060,20 +1060,14 @@
   }
 
   // --- Interface
-  var open = document.getElementById("ask-open"), panel = document.getElementById("ask-panel"), input = document.getElementById("ask-q");
-  function show() {
-    panel.hidden = false;
-    open.setAttribute("aria-expanded", "true");
-    motion(panel, POP, { duration: 200 });
-    input.focus();
-    input.select();
-  }
+  var panel = document.getElementById("ask-panel"), input = qInput;
+  function show() { input.focus(); input.select(); }
   function submit(text, byVoice) {
     panelMsg("");
     var p = parse(text);
     if (/^\s*pourquoi\b/i.test(text)) p.whyNote = 1;
     var shown = run(p), c = document.getElementById("ask-card");
-    if (shown) c.dataset.q = text;
+    if (shown) { c.dataset.q = text; c.dataset.voice = byVoice ? "1" : ""; }
     // À la voix, on montre ce qui a été compris : une erreur de transcription se voit tout de suite.
     if (byVoice) {
       var heard = "J'ai entendu : « " + esc(text.trim()) + " ».";
@@ -1112,7 +1106,7 @@
   function micState(on) {
     mic.classList.toggle("on", on);
     mic.setAttribute("aria-pressed", String(on));
-    mic.setAttribute("aria-label", on ? "Arrêter d'écouter" : "Parler");
+    mic.querySelector("span").textContent = on ? "Arrêter" : "Parler";
     input.placeholder = on ? "Je vous écoute…" : "Posez votre question";
   }
   function micHelp(code) {
@@ -1243,6 +1237,7 @@
     else panelMsg('<p class="ask-miss">' + micHelp(code) + "</p>");
   }
   function listen() {
+    closeResults();
     var Rec = recognizer(), mode = voiceFlag();
     if (canRecord() && (!Rec || mode === "ok" || mode === "local" || voiceStage !== "idle")) { listenLocal(); return; }
     if (!Rec) return;
@@ -1290,19 +1285,13 @@
   }
   if (!recognizer() && !canRecord()) mic.hidden = true;
   mic.addEventListener("click", listen);
-  open.addEventListener("click", function () { if (panel.hidden) show(); else closePanel(); });
-  document.getElementById("ask-form").addEventListener("submit", function (e) { e.preventDefault(); submit(input.value); });
   panel.addEventListener("click", function (e) {
     if (e.target.closest("[data-voice-ok]")) { voiceStage = "loading"; ensureVoiceModel(recordLocal); return; }
-    var b = e.target.closest("[data-q]");
-    if (b) { input.value = b.dataset.q; submit(b.dataset.q); }
   });
-  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closePanel(); open.focus(); } });
-  document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest(".ask") && !e.target.closest("#ask-card")) closePanel(); });
   document.getElementById("ask-card").addEventListener("click", function (e) {
     var c = document.getElementById("ask-card");
     if (e.target.closest("[data-close]")) { c.hidden = true; hush(); }
-    if (e.target.closest("[data-again]")) { c.hidden = true; hush(); window.scrollTo(0, 0); show(); }
+    if (e.target.closest("[data-again]")) { c.hidden = true; hush(); window.scrollTo(0, 0); if (c.dataset.voice) listen(); else show(); }
   });
   window.askParse = parse;
   window.askSubmit = submit;
