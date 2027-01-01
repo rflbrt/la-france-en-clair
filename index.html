@@ -4,36 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-<title>StatPublique : statistiques publiques sur la France, chiffre par chiffre</title>
-<meta name="description" content="Les séries de la statistique publique française prêtes pour l'analyse : identifiants Insee et Eurostat, définitions officielles, glissements annuels, historique complet et données en CSV.">
+<title>StatPublique : les statistiques publiques de la France</title>
+<meta name="description" content="Dette, chômage, inflation, population, retraites : les chiffres de l'Insee, d'Eurostat et d'autres organismes publics, avec leur source, leur historique et un export CSV pour les séries connectées.">
 <meta name="google-site-verification" content="G2gVvVFQSQ5ZP6DUV8XcVy-JH-IPBe3LdkGM7Yk0DTI" />
 <link rel="canonical" href="https://statpublique.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="StatPublique">
-<meta property="og:title" content="StatPublique : statistiques publiques sur la France, chiffre par chiffre">
-<meta property="og:description" content="Les séries de la statistique publique française prêtes pour l'analyse : identifiants Insee et Eurostat, définitions officielles, glissements annuels, historique complet et données en CSV.">
+<meta property="og:title" content="StatPublique : les statistiques publiques de la France">
+<meta property="og:description" content="Dette, chômage, inflation, population, retraites : les chiffres de l'Insee, d'Eurostat et d'autres organismes publics, avec leur source, leur historique et un export CSV pour les séries connectées.">
 <meta property="og:url" content="https://statpublique.netlify.app/">
 <meta property="og:image" content="https://statpublique.netlify.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="StatPublique : mieux comprendre la France, chiffre par chiffre.">
+<meta property="og:image:alt" content="StatPublique : les statistiques publiques de la France">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "StatPublique", "alternateName": ["Stat Publique", "Stat Public"], "url": "https://statpublique.netlify.app/", "inLanguage": "fr", "description": "Les séries de la statistique publique française prêtes pour l'analyse : identifiants Insee et Eurostat, définitions officielles, glissements annuels, historique complet et données en CSV."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "StatPublique", "alternateName": ["Stat Publique", "Stat Public"], "url": "https://statpublique.netlify.app/", "inLanguage": "fr", "description": "Dette, chômage, inflation, population, retraites : les chiffres de l'Insee, d'Eurostat et d'autres organismes publics, avec leur source, leur historique et un export CSV pour les séries connectées."}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="preload" href="fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=57">
 <script src="data.js?v=20261228" defer></script>
-<script src="app.js?v=52" defer></script>
-<script src="site.js?v=50" defer></script>
+<script src="app.js?v=55" defer></script>
+<script src="site.js?v=51" defer></script>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
   <symbol id="i-essentiel" viewBox="0 0 24 24"><path d="M12 3l2.600 5.800 6.400.7-4.800 4.300 1.300 6.200L12 16.900 6.500 20l1.300-6.200L3 9.500l6.400-.7z"/></symbol>
   <symbol id="i-finances" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M7 10.700h6M7 13.300h6"/></symbol>
@@ -42,64 +41,48 @@
   <symbol id="i-population" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3.200 3.200 0 0 1 0 6M18 14.400c1.900.8 3 2.900 3 5.600"/></symbol>
   <symbol id="i-retraites" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v4c0 2 4 3.500 4 5s-4 3-4 5v4M16 3v4c0 2-4 3.500-4 5s4 3 4 5v4"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </defs></svg>
 <header class="head">
   <div class="in">
     <a class="brand" href="#accueil" id="brand" aria-label="StatPublique, accueil">StatPublique</a>
-    <nav class="nav" aria-label="Menu"><a href="#accueil">Accueil</a><a href="/chiffres/">Chiffres</a><a href="#comparer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 21h8M5 6.500h14M5 6.500 2 14a3.200 3.200 0 0 0 6 0zM19 6.500 16 14a3.200 3.200 0 0 0 6 0z"/></svg>Comparer</a><a href="#cas-usage">Cas d'usage</a><a href="/contact">Contact</a></nav>
+    <nav class="nav" aria-label="Menu"><a href="#accueil">Accueil</a><a href="/chiffres/">Chiffres</a><a href="#comparer">Comparer</a><a href="/contact">Contact</a></nav>
   </div>
 </header>
 
 <main class="in home" data-page="accueil">
   <div class="top">
     <section class="hero">
-      <h1>Mieux comprendre la&nbsp;France, chiffre par chiffre.</h1>
-      <p>Insee, Eurostat, Drees, Banque de France, ministère de l'Intérieur : chaque chiffre avec son identifiant de série, sa définition officielle, son historique complet, ses glissements annuels et ses données en CSV. Lu directement dans les API publiques.</p>
-      <div class="find">
-        <div class="search" id="search" role="search">
-          <label class="vh" for="q">Rechercher un chiffre</label>
+      <h1>Les statistiques publiques de la France</h1>
+      <p>Dette, chômage, prix, population, retraites : les derniers chiffres de l'Insee, d'Eurostat et d'autres organismes publics.</p>
+      <form class="find" id="ask-form" role="search">
+        <div class="search" id="search">
+          <label class="vh" for="q">Chercher un chiffre ou poser une question</label>
           <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="q" type="search" placeholder="Rechercher : dette, immigration, retraites, Smic…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">
+          <input id="q" type="search" enterkeyhint="search" placeholder="Posez votre question" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">
           <div class="results" id="q-results" role="listbox" aria-label="Résultats de la recherche" hidden></div>
         </div>
-        <div class="ask">
-          <button type="button" class="ask-btn" id="ask-open" aria-expanded="false" aria-controls="ask-panel"><svg class="ic" aria-hidden="true"><use href="#i-ask"/></svg>Demander</button>
-          <div class="ask-panel" id="ask-panel" hidden>
-            <form id="ask-form">
-              <label class="vh" for="ask-q">Posez votre question</label>
-              <input id="ask-q" type="text" placeholder="Posez votre question" autocomplete="off" autocapitalize="off" spellcheck="false">
-              <button type="button" class="ask-mic" id="ask-mic" aria-label="Parler" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
-              <button type="submit" class="ask-send" aria-label="Envoyer"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            </form>
-            <div id="ask-msg" aria-live="polite"></div>
-            <div class="ask-chips">
-              <button type="button" class="ask-chip" data-q="Inflation en 2015">Inflation en 2015</button>
-              <button type="button" class="ask-chip" data-q="Dette en 2010 et en 2020">Dette en 2010 et en 2020</button>
-              <button type="button" class="ask-chip" data-q="Comparer le Smic et la pension depuis 2015">Smic et pension depuis 2015</button>
-              <button type="button" class="ask-chip" data-q="50 % du PIB">50 % du PIB</button>
-              <button type="button" class="ask-chip" data-q="Dette par habitant">Dette par habitant</button>
-              <button type="button" class="ask-chip" data-q="Lien entre le chômage et l'inflation">Lien entre chômage et inflation</button>
-            </div>
+        <button type="button" class="ask-mic" id="ask-mic" aria-pressed="false" title="Poser la question à voix haute"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>Parler</span></button>
+        <div class="ask" id="ask-panel">
+          <div id="ask-msg" aria-live="polite"></div>
+          <div class="ask-chips">
+            <span>Par exemple :</span>
+            <button type="button" class="ask-chip" data-q="Inflation en 2015">Inflation en 2015</button>
+            <button type="button" class="ask-chip" data-q="Comparer le Smic et la pension depuis 2015">Smic et pension depuis 2015</button>
+            <button type="button" class="ask-chip" data-q="Dette par habitant">Dette par habitant</button>
           </div>
         </div>
-      </div>
-      <div class="hero-cta">
-        <a class="cta" href="/chiffres/">Voir tous les chiffres <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="cta cta-2" href="#comparer">Comparer</a>
-      </div>
+      </form>
     </section>
 
     <section class="stage" id="stage" aria-label="Chiffres par thème">
       <nav class="tabs" aria-label="Thèmes"><div id="tabs"></div></nav>
-      <p class="hint">Choisissez un thème, puis un chiffre : historique, calcul sur un an ou d'une période à l'autre, fiche technique, données en CSV et citation.</p>
       <div id="panels">
         <section class="panel" data-panel="essentiel"><div class="bento" id="bento-essentiel"></div></section>
         <section class="panel" data-panel="comparer" aria-label="Comparer" hidden>
           <div class="cmp">
             <div class="cmp-head">
               <h2>Comparer</h2>
-              <p id="cmp-lede">Mettez plusieurs chiffres sur la même ligne de départ et voyez lequel a le plus bougé.</p>
+              <p id="cmp-lede">Choisissez plusieurs chiffres pour voir lequel a le plus augmenté ou baissé sur une période.</p>
             </div>
             <div class="seg cmp-view" id="cmp-view" role="group" aria-label="Façon de comparer"><button type="button" data-view="evolution" aria-pressed="true">L'évolution</button><button type="button" data-view="dates" aria-pressed="false">À des dates choisies</button></div>
             <div class="cmp-presets" id="cmp-presets" role="group" aria-label="Idées de comparaison"></div>
@@ -155,19 +138,15 @@
               <h2>D'où viennent les chiffres</h2>
               <p>La plupart des chiffres viennent de l'Insee, sous Licence Ouverte 2.0. Les chiffres connectés sont cités ainsi : Insee, BDM, avec la date d'extraction indiquée sur chaque graphique.</p>
               <p><button type="button" class="cmp-toggle" id="src-csv">Télécharger toutes les séries (CSV)</button></p>
-              <p>Les autres viennent d'organismes publics français : le ministère de l'Intérieur, la Drees et la Banque de France. Les comparaisons avec l'Union européenne viennent d'Eurostat, l'office statistique européen. Chaque tuile nomme sa source.</p>
+              <p>Les autres viennent d'organismes publics français : le ministère de l'Intérieur, la Drees et la Banque de France. Les comparaisons avec l'Union européenne viennent d'Eurostat, l'office statistique européen.</p>
+              <p>Chaque chiffre indique sa période et renvoie vers la page d'origine. Quand ce site fait un calcul lui-même, il le dit à côté du chiffre.</p>
             </div>
-            <ul class="src-steps">
-              <li><b>Lu à la source</b><span>Les chiffres connectés viennent directement des services de l'Insee et d'Eurostat.</span></li>
-              <li><b>Toujours daté</b><span>Chaque chiffre indique sa période et renvoie vers la page d'origine.</span></li>
-              <li><b>Calculs signalés</b><span>Quand ce site fait un calcul lui-même, il le dit à côté du chiffre.</span></li>
-            </ul>
             <div class="src-orgs" id="src-orgs"></div>
             <div class="src-methods">
               <h3>Comment c'est fait</h3>
               <details class="src-method"><summary>Comment le site s'actualise</summary><div><p>La plupart des chiffres sont lus directement dans l'API publique de l'Insee, à chaque visite puis toutes les 30 minutes, et ceux d'Eurostat dans son API publique, à chaque visite. Ceux que l'API ne fournit pas (déficit annuel, pauvreté, salaires, pensions) et ceux des autres organismes publics sont mis à jour à la main. En cas de coupure, le site affiche la dernière copie enregistrée, actualisée automatiquement chaque semaine.</p></div></details>
           <details class="src-method"><summary>Un même chiffre, plusieurs versions</summary><div><p>La pension moyenne est de 1&nbsp;752&nbsp;€ bruts ou de 1&nbsp;626&nbsp;€ nets. Le second chiffre retire les prélèvements sociaux. Avant de comparer deux chiffres, il faut vérifier qu'ils mesurent la même chose, sur la même période et le même territoire.</p></div></details>
-          <details class="src-method"><summary>Comment répond le bouton Demander</summary><div><p>Il repère dans votre question le chiffre et la date, puis répond avec les données déjà affichées sur le site. Une question écrite reste dans votre navigateur. Si vous utilisez le micro, votre voix est transcrite par le service de reconnaissance de votre navigateur, qui peut l'envoyer à son éditeur, comme Google ou Apple. Si le chiffre n'est pas sur le site, il le dit au lieu d'inventer une réponse.</p></div></details>
+          <details class="src-method"><summary>Comment le site répond à vos questions</summary><div><p>Il repère dans votre question le chiffre et la date, puis répond avec les données déjà affichées sur le site. Une question écrite reste dans votre navigateur. Si vous utilisez le micro, votre voix est transcrite par le service de reconnaissance de votre navigateur, qui peut l'envoyer à son éditeur, comme Google ou Apple. Si le chiffre n'est pas sur le site, il le dit au lieu d'inventer une réponse.</p></div></details>
           <details class="src-method"><summary>Calculs faits par ce site</summary><div><p>Comparaison sur les graphiques et somme d'hier en euros d'aujourd'hui : l'écart, l'évolution et le multiplicateur sont calculés par ce site. L'effet des prix utilise le coefficient de transformation de l'euro publié par l'Insee ; pour une période plus courte que l'année, il reste approximatif.</p>
   <p>Dette par habitant : dette publique divisée par la population. Les deux chiffres ne portent pas exactement sur la même date.</p>
   <p>Charge d'intérêts : somme des quatre derniers trimestres. Elle peut différer un peu du chiffre annuel officiel.</p>
@@ -192,29 +171,21 @@
     </section>
   </div>
 
-  <section class="feed" aria-labelledby="feed-title">
-    <div class="sec-head">
-      <h2 id="feed-title">Les derniers chiffres</h2>
-      <div class="seg" id="feed-view" role="group" aria-label="Type de nouveautés"><button type="button" data-feed="maj" aria-pressed="true">Mis à jour</button><button type="button" data-feed="ajout" aria-pressed="false">Ajoutés au site</button></div>
-    </div>
-    <div class="feed-list" id="feed-list"></div>
-    <div class="feed-foot"><p id="feed-note"></p><button type="button" class="cmp-toggle" id="feed-more">Voir plus</button></div>
-  </section>
-
   <section class="play" aria-label="Jeux">
     <div class="play-col">
+    <div class="play-card day-card" id="jour">
+      <div class="sec-head">
+        <h2>La question du jour</h2>
+        <p class="game-score" id="day-streak"></p>
+      </div>
+      <div id="day" aria-live="polite"></div>
+    </div>
     <div class="play-card">
       <div class="sec-head">
         <h2>Plus ou moins ?</h2>
         <p class="game-score">Série <b id="game-streak">0</b> · Record <b id="game-best">0</b></p>
       </div>
       <div id="game"></div>
-    </div>
-    <div class="play-card rnd-card">
-      <div class="sec-head">
-        <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg>Un chiffre au hasard</h2>
-      </div>
-      <div class="rnd" id="rnd" aria-live="polite"></div>
     </div>
     </div>
     <div class="play-card">
@@ -227,69 +198,32 @@
       <p class="year-note" id="year-note"></p>
     </div>
   </section>
-  <section class="cases" id="cas-usage" aria-labelledby="cases-title">
-    <div class="sec-head"><h2 id="cases-title">Cas d'usage</h2></div>
-    <p class="sec-lede">Trois situations concrètes, résolues avec les données du site. Ce sont des exemples d'utilisation, pas des témoignages.</p>
-    <div class="case-grid">
-      <article class="case">
-        <h3>Vérifier un chiffre entendu dans un débat</h3>
-        <dl>
-          <dt>La situation</dt><dd>Un montant de dette publique circule, sans date ni source.</dd>
-          <dt>Sur StatPublique</dt><dd>La page du chiffre donne sa dernière valeur, sa période, sa définition et un lien vers la donnée d'origine.</dd>
-          <dt>Ce que vous obtenez</dt><dd>Un chiffre daté, que vous pouvez contrôler à la source.</dd>
-        </dl>
-        <a class="cta cta-2" href="/chiffres/dette-publique/">Voir la dette publique</a>
-      </article>
-      <article class="case">
-        <h3>Savoir si le Smic a suivi les prix</h3>
-        <dl>
-          <dt>La situation</dt><dd>Un montant en euros ne dit pas si le pouvoir d'achat a progressé.</dd>
-          <dt>Sur StatPublique</dt><dd>L'outil Comparer place le Smic et les prix sur la même ligne de départ, pour la période de votre choix.</dd>
-          <dt>Ce que vous obtenez</dt><dd>Un graphique lisible et un lien à partager.</dd>
-        </dl>
-        <a class="cta cta-2" href="#comparer=smicnet.0.0&amp;prix=1">Comparer le Smic et les prix</a>
-      </article>
-      <article class="case">
-        <h3>Préparer un article, un cours ou une analyse</h3>
-        <dl>
-          <dt>La situation</dt><dd>Il faut un historique complet et une référence à citer.</dd>
-          <dt>Sur StatPublique</dt><dd>Chaque série connectée a sa fiche technique, son identifiant et son historique téléchargeable en CSV.</dd>
-          <dt>Ce que vous obtenez</dt><dd>Des données prêtes pour un tableur, avec leur source.</dd>
-        </dl>
-        <a class="cta cta-2" href="/chiffres/inflation/">Voir l'exemple de l'inflation</a>
-      </article>
+
+  <section class="feed" aria-labelledby="feed-title">
+    <div class="sec-head">
+      <h2 id="feed-title">Autres chiffres récents</h2>
+      <div class="seg" id="feed-view" role="group" aria-label="Type de nouveautés"><button type="button" data-feed="maj" aria-pressed="true">Mis à jour</button><button type="button" data-feed="ajout" aria-pressed="false">Ajoutés au site</button></div>
     </div>
+    <div class="feed-list" id="feed-list"></div>
+    <div class="feed-foot"><p id="feed-note"></p><button type="button" class="cmp-toggle" id="feed-more">Voir plus</button></div>
   </section>
 
   <section class="faq" id="questions" aria-labelledby="faq-title">
     <div class="sec-head"><h2 id="faq-title">Questions fréquentes</h2></div>
     <div class="faq-list">
-      <details class="src-method"><summary>D'où viennent les chiffres ?</summary><div><p>De l'Insee, d'Eurostat, de la Drees, de la Banque de France et du ministère de l'Intérieur. Chaque chiffre nomme sa source et renvoie vers la donnée d'origine. Le détail est dans la rubrique <a href="#sources">Sources</a>.</p></div></details>
-      <details class="src-method"><summary>Les chiffres sont-ils à jour ?</summary><div><p>La plupart sont lus directement dans les API de l'Insee et d'Eurostat à chaque visite. Ceux que ces API ne fournissent pas sont mis à jour à la main. Chaque chiffre indique sa période.</p></div></details>
+      <details class="src-method"><summary>D'où viennent les chiffres et sont-ils à jour ?</summary><div><p>De l'Insee, d'Eurostat, de la Drees, de la Banque de France et du ministère de l'Intérieur. La plupart sont relus à chaque visite, les autres sont mis à jour à la main. Le détail est dans la rubrique <a href="#sources">Sources</a>.</p></div></details>
       <details class="src-method"><summary>StatPublique est-il un site officiel ?</summary><div><p>Non. C'est un site indépendant, sans lien avec l'Insee. Quand le site fait un calcul lui-même, il le signale à côté du chiffre.</p></div></details>
       <details class="src-method"><summary>Puis-je réutiliser les données ?</summary><div><p>Oui, les données de chaque série connectée se téléchargent en CSV. Les informations publiques de l'Insee sont réutilisables sous Licence Ouverte 2.0, en citant la source. Pour les autres organismes, vérifiez les conditions de la source indiquée. Voir aussi les <a href="/cgu">CGU</a>.</p></div></details>
-      <details class="src-method"><summary>J'ai repéré une erreur : comment la signaler ?</summary><div><p>Écrivez-nous depuis la <a href="/contact">page de contact</a> en indiquant le chiffre concerné. Nous répondons sous 5 jours ouvrés.</p></div></details>
     </div>
   </section>
 
-  <section class="key-links" aria-labelledby="key-links-title">
-    <h2 id="key-links-title">Les chiffres clés sur la France</h2>
-    <ul><li><a href="/chiffres/dette-publique/">Dette publique</a></li><li><a href="/chiffres/dette-par-habitant/">Dette par habitant</a></li><li><a href="/chiffres/deficit-public/">Déficit public</a></li><li><a href="/chiffres/pib/">PIB</a></li><li><a href="/chiffres/pib-par-habitant/">PIB par habitant</a></li><li><a href="/chiffres/croissance/">Croissance</a></li><li><a href="/chiffres/inflation/">Inflation</a></li><li><a href="/chiffres/chomage/">Taux de chômage</a></li><li><a href="/chiffres/nombre-de-chomeurs/">Nombre de chômeurs</a></li><li><a href="/chiffres/population-active/">Population active</a></li><li><a href="/chiffres/smic-net-mensuel/">Smic net</a></li><li><a href="/chiffres/salaire-net-moyen/">Salaire net moyen</a></li><li><a href="/chiffres/pension-moyenne/">Pension moyenne</a></li><li><a href="/chiffres/population/">Population</a></li><li><a href="/chiffres/immigres/">Immigrés</a></li><li><a href="/chiffres/taux-de-pauvrete/">Taux de pauvreté</a></li><li><a href="/chiffres/"><b>Tous les chiffres</b></a></li></ul>
-  </section>
 </main>
 
 <footer class="foot"><div class="in"><div class="foot-panel">
-  <div class="foot-main">
-    <div class="foot-brand" id="qui">
-      <div class="foot-head"><a class="foot-word" href="#accueil">StatPublique</a><span class="foot-count" id="foot-count" hidden title="Visites des personnes qui ont accepté la mesure d'audience"><i aria-hidden="true"></i><b>0</b> <span>visites comptées</span></span></div>
-      <p>Les statistiques sur la France, expliquées simplement.</p>
-      <p class="foot-small">Site indépendant et non officiel, sans lien avec l'Insee.</p>
-    </div>
-    <nav class="foot-col" aria-label="Outils"><h2>Outils</h2><ul><li><a href="#comparer">Comparer</a></li><li><a href="#sources">Sources</a></li><li><a href="#cas-usage">Cas d'usage</a></li><li><a href="#questions">Questions fréquentes</a></li></ul></nav>
-    <nav class="foot-col" aria-label="Chiffres"><h2>Chiffres</h2><ul><li><a href="/chiffres/dette-publique/">Dette publique</a></li><li><a href="/chiffres/chomage/">Chômage</a></li><li><a href="/chiffres/inflation/">Inflation</a></li><li><a href="/chiffres/population/">Population</a></li><li><a href="/chiffres/">Tous les chiffres</a></li></ul></nav>
-    <nav class="foot-col" aria-label="Informations légales"><h2>Informations</h2><ul><li><a href="/contact">Contact</a></li><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="cgu.html">CGU et mentions légales</a></li><li><button type="button" class="foot-consent" data-cookies>Mesure d'audience</button></li></ul></nav>
-  </div>
-  <div class="foot-bottom"><ul class="foot-chips"><li>Pas d'inscription</li><li>Pas de cookies</li><li>Toutes les sources indiquées</li><li>Réponse sous 5 jours ouvrés</li></ul><span class="live" id="live" data-state="wait">Connexion à l'Insee…</span></div>
+  <div class="foot-head"><a class="foot-word" href="#accueil">StatPublique</a><span class="foot-count" id="foot-count" hidden title="Visites des personnes qui ont accepté la mesure d'audience"><b>0</b> <span>visites comptées</span></span></div>
+  <p class="foot-small">Site indépendant et non officiel, sans lien avec l'Insee.</p>
+  <ul class="foot-nav"><li><a href="#sources">Sources</a></li><li><a href="#questions">Questions fréquentes</a></li><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="cgu.html">CGU et mentions légales</a></li><li><button type="button" class="foot-consent" data-cookies>Mesure d'audience</button></li></ul>
+  <span class="live" id="live" data-state="wait">Connexion à l'Insee…</span>
 </div></div></footer>
 <div class="ask-card" id="ask-card" role="status" hidden>
   <div class="ask-card-body"></div>

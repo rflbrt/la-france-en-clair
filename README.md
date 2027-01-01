@@ -1,6 +1,6 @@
 # StatPublique
 
-Les statistiques publiques sur la France, expliquées simplement, avec leur source et leur historique : dette, chômage, inflation, population, retraites, immigration.
+Les statistiques publiques sur la France, avec leur source et leur historique : dette, chômage, inflation, population, retraites, immigration.
 
 **Site : <https://statpublique.netlify.app/>**, et [tous les chiffres](https://statpublique.netlify.app/chiffres/).
 

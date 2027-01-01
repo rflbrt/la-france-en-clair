@@ -65,13 +65,13 @@ def render(p, head, foot, css, js):
 <meta property="og:image" content="{SITE}/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="StatPublique : mieux comprendre la France, chiffre par chiffre.">
+<meta property="og:image:alt" content="StatPublique : les statistiques publiques de la France">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v={css}">
 <script src="/site.js?v={js}" defer></script>
 {ld}</head>

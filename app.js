@@ -223,7 +223,7 @@ function drawPicked() {
   var rows = g.lines.map(function (l) {
     var va = valueAt(l, a), vb = valueAt(l, b), name = g.lines.length > 1 ? '<span class="pick-name">' + esc(l.name) + "</span>" : "";
     if (va === undefined || vb === undefined) return '<div class="pick-row">' + name + '<span class="pick-values">Pas de chiffre à l\'une de ces dates.</span></div>';
-    return '<div class="pick-row">' + name + '<span class="pick-values">' + nb(num(va, dec) + u) + " → " + nb(num(vb, dec) + u) + '</span><div class="cmp-cells">' + cellsHtml(gapCells(va, vb, unit, dec)) + "</div></div>";
+    return '<div class="pick-row">' + name + '<span class="pick-values">' + nb(num(va, dec) + u) + ", puis " + nb(num(vb, dec) + u) + '</span><div class="cmp-cells">' + cellsHtml(gapCells(va, vb, unit, dec)) + "</div></div>";
   }).join("");
   // Pour une somme en euros, on rappelle ce qu'ont fait les prix
   var note = "", ya = a.slice(0, 4), yb = b.slice(0, 4), pa = priceYear(ya), pb = priceYear(yb);
@@ -236,7 +236,7 @@ function drawPicked() {
     }
     note = '<p class="pick-note">' + txt + "</p>";
   }
-  var title = nb(periodLabel(a)) + " → " + nb(periodLabel(b));
+  var title = nb(periodLabel(a)) + " à " + nb(periodLabel(b));
   var card = document.createElement("div");
   card.className = "pick-card";
   card.innerHTML = '<div class="pick-head"><b>' + title + '</b><button type="button" class="pick-clear" data-clear aria-label="Effacer la comparaison">×</button></div>' + rows + note;
@@ -473,7 +473,7 @@ function tile(i, cls, isHome) {
     (s ? '<span class="s">' + nb(s) + "</span>" : "") + (delta ? '<span class="p">' + nb(delta) + "</span>" : "") +
     (i.spark && can && !compact ? spark(i) : "") + (compact ? "" : vizRows(i)) +
     '<span class="foot-t"><a class="src" href="' + sourceUrl(i) + '">' + esc(i.o || "Insee") + ", " + nb(h.w.charAt(0).toLowerCase() + h.w.slice(1)) + "</a>" +
-    (can ? '<button class="more" type="button" aria-expanded="false">Historique <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>' : "") + "</span></article>";
+    (can ? '<button class="more" type="button" aria-expanded="false">Historique</button>' : "") + "</span></article>";
 }
 
 // --- Pour l'analyse : fiche technique, calculs, données et citation
@@ -754,7 +754,7 @@ function openChart(t) {
   var moreBtn = t.querySelector(".more");
   moreBtn.setAttribute("aria-expanded", "true");
   moreBtn.firstChild.textContent = "Fermer ";
-  t.insertAdjacentHTML("afterbegin", '<button type="button" class="back" data-back><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Retour aux chiffres</button>');
+  t.insertAdjacentHTML("afterbegin", '<button type="button" class="back" data-back>Retour aux chiffres</button>');
   var hasApi = i.views.some(function (v) { return v.lines.some(function (l) { return l.id && l.id.indexOf("ES_") !== 0; }); });
   var el = document.createElement("div");
   el.className = "history";
@@ -764,7 +764,7 @@ function openChart(t) {
     '<div class="seg" data-group="range">' + RANGES.filter(function (r) { return !r[0] || r[0] < span; }).map(function (r) { return '<button type="button" data-range="' + r[0] + '" aria-pressed="' + (r[0] === 0) + '">' + r[1] + "</button>"; }).join("") + "</div>" +
     '<div class="seg" data-group="calc" role="group" aria-label="Calcul"><button type="button" data-calc="" aria-pressed="true">Niveau</button><button type="button" data-calc="yoy" aria-pressed="false">Sur un an</button><button type="button" data-calc="pop" aria-pressed="false">Période à période</button></div></div>' +
     '<div class="picked" aria-live="polite"></div><div class="plot" tabindex="0" aria-label="Graphique. Flèches gauche et droite pour parcourir, Entrée pour choisir un point à comparer."></div><div class="legend chart-legend"></div>' +
-    '<a class="to-compare" href="#comparer">Comparer ce chiffre <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>' +
+    '<a class="to-compare" href="#comparer">Comparer ce chiffre</a>' +
     '<p class="chart-note">' + (i.ds ? "Source : Eurostat, jeu de données " + esc(i.ds) + ". Lu à l'ouverture du site. UE à 27 : Union européenne à 27 pays." : hasApi ? "Source : Insee, BDM, extraction du " + extractedOn + "." : "Source : " + esc(i.o || "Insee") + ", page indiquée sur la tuile. Mise à jour à la main.") + "</p>" +
     '<details class="chart-values"><summary>Voir les valeurs</summary><div class="scroll"><table class="chart-table"></table></div></details>' +
     '<details class="chart-values chart-tech"><summary>Fiche technique</summary><div class="tech"></div></details>' +
@@ -944,7 +944,7 @@ function cmpRankHtml(r) {
   var scores = r.rank.map(r.score).filter(isFinite), hi = Math.max.apply(null, scores.concat(0)), lo = Math.min.apply(null, scores.concat(0)), span = (hi - lo) || 1;
   return r.rank.map(function (s, n) {
     var v = r.score(s), start = isFinite(v) ? (Math.min(v, 0) - lo) / span * 100 : 0, width = isFinite(v) ? Math.max(Math.abs(v) / span * 100, .6) : 0, u = s.unit;
-    var from = s.ref ? "Base 100 en " + r.from + " → " + nb(num(s.b / s.a * 100, 1)) : nb(withUnit(s.a, u, s.dec)) + " → " + nb(withUnit(s.b, u, s.dec));
+    var from = s.ref ? "Base 100 en " + r.from + ", puis " + nb(num(s.b / s.a * 100, 1)) : nb(withUnit(s.a, u, s.dec)) + ", puis " + nb(withUnit(s.b, u, s.dec));
     var meta = s.ref ? [] : [s.rate ? (r.mode === "values" ? "" : signed(s.diff, 1) + " point" + (Math.abs(s.diff) >= 2 ? "s" : "")) : "Écart " + signed(s.diff, s.dec) + (u ? " " + u : "")];
     if (s.mult && !s.rate) meta.push("× " + num(s.mult, 2));
     return '<li><span class="cmp-rank">' + (n + 1) + '</span><div class="cmp-rank-body"><div class="cmp-rank-top"><span class="cmp-rank-name"><i class="cmp-dot' + (s.ref ? " ref" : "") + '" style="--dot:' + s.color + '"></i>' + esc(s.n) + "</span><b>" + nb(cmpGain(s, r)) + '</b></div><div class="cmp-bar"><i style="left:' + start.toFixed(1) + "%;width:" + width.toFixed(1) + "%;background:" + s.color + '"></i></div><p>' + from + (s.realise ? " (euros de " + r.to + ")" : "") + "</p>" + (meta.filter(Boolean).length ? "<p>" + nb(meta.filter(Boolean).join(" · ")) + "</p>" : "") + "</div></li>";
@@ -1415,7 +1415,7 @@ function renderSourceList() {
     total += rows.length;
     html += '<h4 class="src-theme">' + esc(THEMES[t].title) + "</h4>" + rows.map(function (i) {
       var h = headline(i);
-      return '<div class="src-row"><button type="button" class="src-name" data-goto="' + i.key + '" data-theme="' + t + '">' + esc(i.n) + '</button><span class="src-val">' + nb(h.f + (h.u && h.f.indexOf(h.u) < 0 ? " " + h.u : "")) + '</span><span class="src-when">' + nb(h.w) + '</span><span class="src-state">' + (isLive(i) ? '<i class="on"></i>Connecté' : "<i></i>Mis à jour à la main") + '</span><a class="src" href="' + sourceUrl(i) + '" rel="noopener">' + esc(i.o || "Insee") + "</a></div>";
+      return '<div class="src-row"><button type="button" class="src-name" data-goto="' + i.key + '" data-theme="' + t + '">' + esc(i.n) + '</button><span class="src-val">' + nb(h.f + (h.u && h.f.indexOf(h.u) < 0 ? " " + h.u : "")) + '</span><span class="src-when">' + nb(h.w) + '</span><span class="src-state">' + (isLive(i) ? 'Connecté' : "Mis à jour à la main") + '</span><a class="src" href="' + sourceUrl(i) + '" rel="noopener">' + esc(i.o || "Insee") + "</a></div>";
     }).join("");
   });
   box.innerHTML = html || '<p class="no-result">Aucun chiffre ne correspond.</p>';
@@ -1457,14 +1457,14 @@ function feedLabel(d) {
 function feedDelta(i) {
   var line = i.head || i.views[0].lines[0], pts = lineData(line);
   if (pts.length < 2) return "";
-  var a = pts[pts.length - 2][1], b = pts[pts.length - 1][1], unit = i.views[0].unit, arrow = b > a ? "↑ " : b < a ? "↓ " : "= ";
+  var a = pts[pts.length - 2][1], b = pts[pts.length - 1][1], unit = i.views[0].unit, arrow = b > a ? "+" : b < a ? "−" : "";
   if (unit === "%") { var d = Math.abs(b - a); return d < .05 ? "" : arrow + num(d, 1) + " point" + (d >= 2 ? "s" : ""); }
   if (a > 0 && b > 0) { var pc = Math.abs(b / a - 1) * 100; return pc < .05 ? "" : arrow + num(pc, 1) + " %"; }
   return "";
 }
 function feedCard(i, date, added) {
   var h = headline(i), t = feedThemeOf(i.key), fresh = date && (Date.now() - new Date(date).getTime()) < 7 * 864e5;
-  return '<button type="button" class="feed-card" data-goto="' + i.key + '" data-theme="' + t + '"><span class="feed-top"><span class="feed-theme"><svg class="ic" aria-hidden="true"><use href="#i-' + t + '"/></svg>' + esc(THEMES[t].title) + "</span>" + (fresh && !added ? '<span class="feed-new">Nouveau</span>' : "") + '</span><span class="feed-name">' + esc(i.n) + '</span><span class="feed-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="feed-meta">' + (added ? nb(h.w) : (feedDelta(i) ? "<b>" + nb(feedDelta(i)) + "</b> · " : "") + nb(h.w)) + "</span>" + (date ? '<span class="feed-date">Mis à jour le ' + nb(feedLabel(date)) + "</span>" : "") + "</button>";
+  return '<button type="button" class="feed-card" data-goto="' + i.key + '" data-theme="' + t + '"><span class="feed-name">' + esc(i.n) + '</span><span class="feed-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="feed-meta">' + (added ? nb(h.w) : (feedDelta(i) ? "<b>" + nb(feedDelta(i)) + "</b> · " : "") + nb(h.w)) + "</span>" + (date ? '<span class="feed-date">Mis à jour le ' + nb(feedLabel(date)) + (fresh && !added ? ', <b class="feed-new">nouveau</b>' : "") + "</span>" : "") + "</button>";
 }
 function renderFeed() {
   var box = document.getElementById("feed-list");
@@ -1474,7 +1474,7 @@ function renderFeed() {
   feed.animate = false;
   if (feed.view === "maj") {
     var rows = [];
-    Object.keys(THEMES).forEach(function (t) { THEMES[t].items.forEach(function (i) { var d = feedDate(i); if (d) rows.push({ i: i, d: d }); }); });
+    Object.keys(THEMES).forEach(function (t) { THEMES[t].items.forEach(function (i) { if (ESSENTIEL.some(function (e) { return e[0] === i.key; })) return; var d = feedDate(i); if (d) rows.push({ i: i, d: d }); }); });
     rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
     total = rows.length;
     html = rows.slice(0, limit).map(function (r) { return feedCard(r.i, r.d); }).join("");
@@ -1504,7 +1504,7 @@ function initFeed() {
   });
 }
 
-// --- Plus ou moins ? Deux vrais chiffres, un seul est le plus haut.
+// --- Plus ou moins ? Deux chiffres, un seul est le plus haut.
 var GAME_SAME = [["gazole.0.0", "gazole.0.1"], ["naissances.0.0", "deces.0.0"], ["recettes.0.0", "depenses.0.0"], ["pauvrete.0.0", "chomage.0.0"]];
 var GAME_EU = ["esdette", "esdeficit", "eschom", "eselec", "esemp"];
 var GAME_YEARS = ["chomage.0.0", "naissances.0.0", "deces.0.0", "gazole.0.0", "baguette.0.0", "deficit.0.0", "pib.0.0", "dette.0.0", "ev.0.0", "fecondite.0.0", "smic.0.0", "taux.0.0"];
@@ -1615,7 +1615,8 @@ function initGame() {
     if (!b) return;
     if (b.dataset.answer !== undefined) { gameAnswer(+b.dataset.answer); return; }
     if (b.id === "game-next") { game.q = null; gameRender(); motion(document.getElementById("game"), RISE, { duration: 260 }); return; }
-    if (b.id === "rnd-next") { rndRender(); motion(document.getElementById("rnd"), RISE, { duration: 260 }); motionLines(document.querySelector(".rnd-chart")); return; }
+    if (b.id === "day-ok") { dayAnswer(); return; }
+    if (b.id === "day-share") { dayShare(b); return; }
     if (b.dataset.goto) { goToResult({ theme: b.dataset.theme, item: itemByKey(b.dataset.goto) }); document.getElementById("stage").scrollIntoView(); }
   });
   gameRender();
@@ -1645,7 +1646,7 @@ function yearRender() {
     var vals = cmpValues(e), ys = cmpYears(e), end = ys[ys.length - 1], a = vals[y], b = vals[end];
     if (a === undefined || y >= end) return;
     var rate = e.unit === "%", ratio = a > 0 && b > 0 ? b / a : null;
-    cards.push('<div class="year-card"><span class="year-name">' + esc(it.t) + "</span><b>" + (ratio && !rate ? nb("× " + num(ratio, ratio < 10 ? 2 : 1)) : nb(signed(b - a, e.dec))) + '</b><span class="year-meta">' + nb(withUnit(a, e.unit, e.dec)) + " en " + y + " → " + nb(withUnit(b, e.unit, e.dec)) + " en " + end + "</span></div>");
+    cards.push('<div class="year-card"><span class="year-name">' + esc(it.t) + "</span><b>" + (ratio && !rate ? nb("× " + num(ratio, ratio < 10 ? 2 : 1)) : nb(signed(b - a, e.dec))) + '</b><span class="year-meta">' + nb(withUnit(a, e.unit, e.dec)) + " en " + y + ", " + nb(withUnit(b, e.unit, e.dec)) + " en " + end + "</span></div>");
   });
   box.innerHTML = cards.join("");
   var note = YEAR_ITEMS.length + 1 - cards.length;
@@ -1659,19 +1660,82 @@ function initYear() {
   yearRender();
 }
 
-// --- Un chiffre au hasard
-var rnd = { key: "" };
-function rndRender() {
-  var pool = [];
-  Object.keys(THEMES).forEach(function (t) { THEMES[t].items.forEach(function (i) { if (i.views && i.key !== rnd.key && lineData(i.views[0].lines[0]).length >= 3) pool.push({ theme: t, item: i }); }); });
-  var r = pool[Math.floor(Math.random() * pool.length)], h = headline(r.item);
-  rnd.key = r.item.key;
-  var view = r.item.views[0], pts = lineData(view.lines[0]), p0 = pts[Math.max(0, pts.length - 80)], p1 = pts[pts.length - 1], since = "";
-  if (view.unit === "%") { var dp = Math.abs(p1[1] - p0[1]) < .05 ? 0 : p1[1] - p0[1]; since = signed(dp, 1) + " point" + (Math.abs(dp) >= 2 ? "s" : ""); }
-  else if (p0[1] > 0 && p1[1] > 0) since = signed((p1[1] / p0[1] - 1) * 100, 1) + " %";
-  else since = signed(p1[1] - p0[1], view.dec) + (view.unit ? " " + view.unit : "");
-  var text = typeof r.item.s === "function" ? r.item.s(lastOf) : r.item.s || "";
-  document.getElementById("rnd").innerHTML = '<span class="rnd-theme"><svg class="ic" aria-hidden="true"><use href="#i-' + r.theme + '"/></svg>' + esc(THEMES[r.theme].title) + '</span><span class="rnd-name">' + esc(r.item.n) + '</span><span class="rnd-val">' + nb(h.f) + (h.u && h.f.indexOf(h.u) < 0 ? " <small>" + esc(h.u) + "</small>" : "") + '</span><span class="rnd-meta">' + nb(h.w) + "</span>" + (text ? '<span class="rnd-text">' + nb(text) + "</span>" : "") + '<div class="rnd-chart">' + spark(r.item) + '</div><div class="rnd-since"><span>' + nb(periodLabel(p0[0])) + " → " + nb(periodLabel(p1[0])) + "</span><b>" + nb(since) + '</b></div><span class="game-next"><button type="button" class="game-go" id="rnd-next">Un autre</button><button type="button" class="cmp-toggle" data-goto="' + r.item.key + '" data-theme="' + r.theme + '">Voir ce chiffre</button></span>';
+// --- La question du jour : la même pour tout le monde, une seule réponse par jour.
+// k : chiffre, t : intitulé s'il doit être plus précis, r : année donnée en repère, puis minimum, maximum et pas du curseur.
+var DAY_LIST = [
+  { k: "naissances.0.0", r: "2000", lo: 400000, hi: 1000000, st: 5000 }, { k: "baguette.0.0", t: "Prix du kilo de baguette", r: "2000", lo: 1, hi: 7, st: .05 },
+  { k: "esdette.0.0", t: "Dette publique en % du PIB", r: "2000", lo: 20, hi: 180, st: 1 }, { k: "ages.0.0", t: "Part des 60 ans ou plus dans la population", r: "2000", lo: 10, hi: 45, st: .5 },
+  { k: "smic.0.0", r: "2000", lo: 4, hi: 20, st: .1 }, { k: "eselec.0.0", t: "Prix du kilowattheure d'électricité", r: "2010", lo: .05, hi: .5, st: .005 },
+  { k: "fecondite.0.0", t: "Nombre d'enfants par femme", r: "2000", lo: 1, hi: 2.6, st: .01 }, { k: "chomage.0.0", r: "2000", lo: 2, hi: 16, st: .1 },
+  { k: "population.0.0", r: "1982", lo: 50, hi: 85, st: .5 }, { k: "gazole.0.0", r: "2000", lo: .5, hi: 3, st: .01 },
+  { k: "ev.0.0", t: "Espérance de vie des femmes", r: "2000", lo: 75, hi: 95, st: .1 }, { k: "creations.0.0", t: "Créations d'entreprises par mois", r: "2000", lo: 5000, hi: 160000, st: 1000 },
+  { k: "esemp.0.0", t: "Taux d'emploi des 55-64 ans", r: "2003", lo: 20, hi: 85, st: .5 }, { k: "deces.0.0", r: "2000", lo: 400000, hi: 900000, st: 5000 },
+  { k: "enr.0.0", t: "Part des énergies renouvelables dans la consommation", r: "2010", lo: 5, hi: 45, st: .5 }, { k: "pension.0.0", t: "Pension moyenne brute par mois", r: "2004", lo: 800, hi: 2600, st: 10 },
+  { k: "partindustrie.0.0", t: "Part de l'industrie dans l'économie", r: "1949", lo: 4, hi: 40, st: .5 }, { k: "epargne.0.0", t: "Part du revenu épargnée par les ménages", r: "2000", lo: 5, hi: 30, st: .1 },
+  { k: "pib.0.0", r: "2000", lo: 800, hi: 5000, st: 10 }, { k: "depenses.0.0", t: "Dépenses publiques en % du PIB", r: "2000", lo: 35, hi: 75, st: .5 },
+  { k: "medecins.0.0", r: "2012", lo: 150000, hi: 320000, st: 1000 }, { k: "taux.0.0", r: "1970", lo: 0, hi: 14, st: .05 },
+  { k: "occupation.0.0", r: "2012", lo: 80, hi: 170, st: .5 }, { k: "cambriolages.0.0", r: "2016", lo: 100000, hi: 400000, st: 1000 }
+];
+var DAY_KEY = "statpublique-jour";
+function dayNumber() { var d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+function dayStore(v) {
+  try {
+    if (v) localStorage.setItem(DAY_KEY, JSON.stringify(v));
+    return JSON.parse(localStorage.getItem(DAY_KEY) || "null") || {};
+  } catch (err) { return v || {}; }
+}
+function dayPick(day) {
+  cmpCatalog();
+  for (var n = 0; n < DAY_LIST.length; n++) {
+    var q = DAY_LIST[(day + n) % DAY_LIST.length], e = cmpByKey[q.k];
+    if (!e) continue;
+    var vals = cmpValues(e), ys = cmpYears(e), y = ys[ys.length - 1];
+    // Un chiffre sorti des limites du curseur rendrait la question impossible : on passe au suivant.
+    if (vals[q.r] !== undefined && y > q.r && vals[y] > q.lo && vals[y] < q.hi) return { q: q, e: e, y: y, v: vals[y], ref: vals[q.r] };
+  }
+  return null;
+}
+function dayName(x) { return x.q.t || x.e.n.replace(" : France", ""); }
+function dayGap(x, g) {
+  var d = Math.abs(g - x.v);
+  if (x.e.unit === "%") return num(d, 1) + " point" + (d >= 2 ? "s" : "");
+  return num(d / x.v * 100, 1) + " %";
+}
+function dayRender() {
+  var box = document.getElementById("day"), today = dayNumber(), x = dayPick(today), s = dayStore();
+  if (!x) { document.getElementById("jour").hidden = true; return; }
+  var name = dayName(x), done = s.d === today && typeof s.g === "number";
+  var alive = s.d === today || s.d === today - 1;
+  document.getElementById("day-streak").innerHTML = alive && s.s > 1 ? "<b>" + s.s + "</b> jours de suite" : "";
+  var ask = '<p class="game-q">' + nb(name + " : " + gameFmt(x.e, x.ref) + " en " + x.q.r + ". Et en " + x.y + " ?") + "</p>";
+  if (!done) {
+    var start = Math.min(x.q.hi, Math.max(x.q.lo, x.ref));
+    box.innerHTML = ask + '<output class="day-val" id="day-val" for="day-range">' + nb(gameFmt(x.e, start)) + '</output><input class="day-range" id="day-range" type="range" min="' + x.q.lo + '" max="' + x.q.hi + '" step="' + x.q.st + '" value="' + start + '" aria-label="Votre estimation"><button type="button" class="game-go" id="day-ok">Valider</button>';
+    return;
+  }
+  var off = Math.abs(s.g - x.v) / (x.q.hi - x.q.lo), theme = feedThemeOf(x.e.item.key);
+  box.innerHTML = ask + '<div class="day-res"><p><span>Votre réponse</span><b>' + nb(gameFmt(x.e, s.g)) + '</b></p><p class="day-true"><span>' + esc(x.e.item.o || "Insee") + ", " + x.y + "</span><b>" + nb(gameFmt(x.e, x.v)) + '</b></p></div><p class="game-result"><b>' + (off <= .04 ? "Très proche." : off <= .12 ? "Pas loin." : "Raté.") + "</b> Votre écart : " + nb(dayGap(x, s.g)) + '. Nouvelle question demain.</p><div class="day-chart">' + spark(x.e.item) + '</div><span class="game-next"><button type="button" class="game-go" id="day-share">Défier un ami</button><button type="button" class="cmp-toggle" data-goto="' + x.e.item.key + '" data-theme="' + theme + '">Voir ce chiffre</button></span>';
+}
+function dayAnswer() {
+  var s = dayStore(), today = dayNumber();
+  if (s.d === today) return;
+  dayStore({ d: today, g: +document.getElementById("day-range").value, s: s.d === today - 1 ? (s.s || 0) + 1 : 1 });
+  dayRender();
+  motionLines(document.querySelector(".day-chart"));
+}
+function dayShare(b) {
+  var x = dayPick(dayNumber()), s = dayStore();
+  if (!x || typeof s.g !== "number") return;
+  var text = "Question du jour (" + dayName(x) + ") : mon écart est de " + dayGap(x, s.g) + ". Et toi ?", url = "https://statpublique.netlify.app/#jour";
+  if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+  copyText(text + " " + url, b);
+}
+function initDay() {
+  document.getElementById("day").addEventListener("input", function (e) {
+    var x = dayPick(dayNumber());
+    if (x && e.target.id === "day-range") document.getElementById("day-val").innerHTML = nb(gameFmt(x.e, +e.target.value));
+  });
+  dayRender();
 }
 var playReady = false;
 function initPlay() {
@@ -1679,8 +1743,7 @@ function initPlay() {
   renderFeed();
   initGame();
   initYear();
-  rndRender();
-  initMotion();
+  initDay();
   playReady = true;
 }
 
@@ -1735,21 +1798,10 @@ function perFrame(fn) {
   run.cancel = function () { last = null; };
   return run;
 }
-function initMotion() {
-  if (!MOTION_OK || !window.IntersectionObserver) return;
-  var seen = new IntersectionObserver(function (list) {
-    list.forEach(function (x) {
-      if (!x.isIntersecting) return;
-      seen.unobserve(x.target);
-      motion(x.target, RISE, { duration: 460 });
-    });
-  });
-  document.querySelectorAll(".feed .sec-head, .feed-card, .play-card, .foot-panel").forEach(function (el) { seen.observe(el); });
-}
 
 // --- Rendu
 var keys = Object.keys(THEMES);
-function tabLink(k, title) { return '<a href="#' + k + '" data-tab="' + k + '"><svg class="ic" aria-hidden="true"><use href="#i-' + k + '"/></svg>' + esc(title) + "</a>"; }
+function tabLink(k, title) { return '<a href="#' + k + '" data-tab="' + k + '">' + esc(title) + "</a>"; }
 function renderAll() {
   var typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".tool") ? document.activeElement.dataset.f : null;
   var openKey = chart ? { key: chart.tile.dataset.key, panel: chart.tile.closest("[data-panel]").dataset.panel, view: chart.view, range: chart.range, pick: chart.pick } : null;
@@ -1814,8 +1866,7 @@ function isStuck() { return stage.getBoundingClientRect().top < -1; }
 function backToStage() { if (isStuck()) window.scrollTo(0, window.scrollY + stage.getBoundingClientRect().top); }
 function activate(name) {
   closeChart();
-  document.querySelector(".hint").hidden = name === "comparer" || name === "sources";
-  var here = name === "comparer" ? "#comparer" : location.hash === "#cas-usage" ? "#cas-usage" : "#accueil";
+  var here = name === "comparer" ? "#comparer" : "#accueil";
   document.querySelectorAll(".nav a").forEach(function (l) {
     if (l.getAttribute("href") === here) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
   });
@@ -1837,7 +1888,7 @@ function route() {
   }
   if (name === "qui") { document.getElementById("qui").scrollIntoView(); return; }
   if (name === "chiffres") { stage.scrollIntoView(); return; }
-  if (name === "cas-usage" || name === "questions") { activate("essentiel"); document.getElementById(name).scrollIntoView(); return; }
+  if (name === "questions" || name === "jour") { activate("essentiel"); document.getElementById(name).scrollIntoView(); return; }
   if (THEMES[name] || name === "essentiel") { activate(name); backToStage(); return; }
   activate("essentiel");
   window.scrollTo(0, 0);
@@ -1964,7 +2015,7 @@ function renderResults() {
   qBox.innerHTML = qFound.length ? qFound.map(function (r, n) {
     var h = headline(r.item), unit = h.u && h.f.indexOf(h.u) < 0 ? " " + h.u : "";
     return '<div class="result" id="q-r' + n + '" role="option" aria-selected="false" data-n="' + n + '"><svg class="ic" aria-hidden="true"><use href="#i-' + r.theme + '"/></svg><span class="result-name">' + markName(r.item.n, query) + '</span><span class="result-value">' + nb(h.f + unit) + '</span><span class="result-meta">' + esc(THEMES[r.theme].title) + " · " + nb(h.w) + "</span></div>";
-  }).join("") : '<p class="no-result">Aucun chiffre trouvé. Essayez un autre mot, comme « prix » ou « emploi ».</p>';
+  }).join("") : '<button type="submit" class="ask-row">Poser la question : « ' + esc(query.trim()) + ' »</button>';
   if (qBox.hidden) motion(qBox, POP, { duration: 200 });
   qBox.hidden = false;
   qInput.setAttribute("aria-expanded", "true");
@@ -2001,23 +2052,35 @@ document.addEventListener("click", function (e) { if (!e.target.closest("#search
 route();
 initPlay();
 
-// L'assistant pèse 95 Ko et sert peu : il se charge quand on approche du bouton Demander.
+// L'assistant pèse 95 Ko : il se charge une fois la page affichée, ou dès qu'on touche la recherche ou le micro.
 (function () {
-  var open = document.getElementById("ask-open"), state = "", pending = false;
+  var form = document.getElementById("ask-form"), mic = document.getElementById("ask-mic"), state = "", next = null;
   function load() {
     if (state) return;
     state = "loading";
     var script = document.createElement("script");
-    script.src = "ask.js?v=51";
+    script.src = "ask.js?v=53";
     script.onload = function () {
       state = "ready";
-      open.removeEventListener("click", early);
-      if (pending) { pending = false; open.click(); }
+      mic.removeEventListener("click", earlyMic);
+      if (next) { var run = next; next = null; run(); }
     };
-    script.onerror = function () { state = ""; pending = false; script.remove(); };
+    script.onerror = function () { state = ""; next = null; script.remove(); };
     document.body.appendChild(script);
   }
-  function early() { pending = true; load(); }
-  open.addEventListener("click", early);
-  ["pointerenter", "focus", "touchstart"].forEach(function (name) { open.addEventListener(name, load, { passive: true }); });
+  function whenReady(run) { if (state === "ready") run(); else { next = run; load(); } }
+  function earlyMic() { whenReady(function () { mic.click(); }); }
+  mic.addEventListener("click", earlyMic);
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = qInput.value.trim();
+    closeResults();
+    if (text) whenReady(function () { qInput.blur(); window.askSubmit(text); });
+  });
+  form.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-q]");
+    if (b) { qInput.value = b.dataset.q; whenReady(function () { window.askSubmit(b.dataset.q); }); }
+  });
+  ["pointerenter", "focusin", "touchstart"].forEach(function (name) { form.addEventListener(name, load, { passive: true }); });
+  window.addEventListener("load", function () { setTimeout(load, 1200); });
 })();

@@ -389,7 +389,7 @@
     var r = calcPoint(ent, p.when);
     if (r.missing) return { html: calcMissing(r) };
     var v = r.v * p.factor;
-    return { ents: [ent], html: "<b>" + nb((p.whatif ? "Hypothèse : " : "") + calcName(ent) + " " + p.sign + " : " + calcFmt(r.kind, v, ent)) + "</b> <span>(" + nb(r.label) + ")</span>" + calcLine(ent, r) + calcSwapNote(ent) + (p.whatif ? '<span class="ask-note">Simple calcul à partir du dernier chiffre : ce n\'est pas une prévision.</span>' : ""), open: ent };
+    return { ents: [ent], html: "<b>" + nb((p.whatif ? "Hypothèse : " : "") + calcName(ent) + " " + p.sign + " : " + calcFmt(r.kind, v, ent)) + "</b> <span>(" + nb(r.label) + ")</span>" + calcLine(ent, r) + calcSwapNote(ent) + (p.whatif ? '<span class="ask-note">Calcul fait à partir du dernier chiffre : ce n\'est pas une prévision.</span>' : ""), open: ent };
   }
   // Diviser deux chiffres : part, montant par habitant, nombre de fois.
   function calcRatio(p) {
@@ -957,7 +957,7 @@
     if (c.hidden) { c.hidden = false; motion(c, RISE, { duration: 240 }); }
   }
   function panelMsg(html) { document.getElementById("ask-msg").innerHTML = html; }
-  function closePanel() { if (hearing) hearing.abort(); if (voiceRec) { voiceStage = "cancel"; stopVoiceRec(); } document.getElementById("ask-panel").hidden = true; document.getElementById("ask-open").setAttribute("aria-expanded", "false"); }
+  function closePanel() { if (hearing) hearing.abort(); if (voiceRec) { voiceStage = "cancel"; stopVoiceRec(); } panelMsg(""); closeResults(); }
   function sourceLine(ent) { return '<span class="ask-src">Source : ' + esc(ent.item.o || "Insee") + "</span>"; }
   function ignoredNote(p) {
     var bits = [];
@@ -1027,7 +1027,7 @@
       pick(a[0]); pick(b[0]);
       var rate = en.e.unit === "%", diff = b[1] - a[1], change = rate ? signed(diff, en.e.dec) + " point" + (Math.abs(diff) >= 2 ? "s" : "") : a[1] > 0 && b[1] > 0 ? signed((b[1] / a[1] - 1) * 100, 1) + " %" : signed(diff, en.e.dec);
       var span = periodTime(b[0]) - periodTime(a[0]), yearly = !rate && a[1] > 0 && b[1] > 0 && span >= 2 ? '<span class="ask-note">' + nb("Soit " + signed((Math.pow(b[1] / a[1], 1 / span) - 1) * 100, 1) + " % par an en moyenne.") + "</span>" : "";
-      card("<b>" + nb(nameOf(en)) + " : " + nb(change) + "</b><span>" + nb(fmt(en, a[1])) + " (" + nb(periodLabel(a[0])) + ") → " + nb(fmt(en, b[1])) + " (" + nb(periodLabel(b[0])) + ")</span>" + yearly + sourceLine(en) + ignoredNote(p));
+      card("<b>" + nb(nameOf(en)) + " : " + nb(change) + "</b><span>" + nb(fmt(en, a[1])) + " (" + nb(periodLabel(a[0])) + "), puis " + nb(fmt(en, b[1])) + " (" + nb(periodLabel(b[0])) + ")</span>" + yearly + sourceLine(en) + ignoredNote(p));
       return true;
     }
     if (p.type === "dated") {
@@ -1060,20 +1060,14 @@
   }
 
   // --- Interface
-  var open = document.getElementById("ask-open"), panel = document.getElementById("ask-panel"), input = document.getElementById("ask-q");
-  function show() {
-    panel.hidden = false;
-    open.setAttribute("aria-expanded", "true");
-    motion(panel, POP, { duration: 200 });
-    input.focus();
-    input.select();
-  }
+  var panel = document.getElementById("ask-panel"), input = qInput;
+  function show() { input.focus(); input.select(); }
   function submit(text, byVoice) {
     panelMsg("");
     var p = parse(text);
     if (/^\s*pourquoi\b/i.test(text)) p.whyNote = 1;
     var shown = run(p), c = document.getElementById("ask-card");
-    if (shown) c.dataset.q = text;
+    if (shown) { c.dataset.q = text; c.dataset.voice = byVoice ? "1" : ""; }
     // À la voix, on montre ce qui a été compris : une erreur de transcription se voit tout de suite.
     if (byVoice) {
       var heard = "J'ai entendu : « " + esc(text.trim()) + " ».";
@@ -1112,7 +1106,7 @@
   function micState(on) {
     mic.classList.toggle("on", on);
     mic.setAttribute("aria-pressed", String(on));
-    mic.setAttribute("aria-label", on ? "Arrêter d'écouter" : "Parler");
+    mic.querySelector("span").textContent = on ? "Arrêter" : "Parler";
     input.placeholder = on ? "Je vous écoute…" : "Posez votre question";
   }
   function micHelp(code) {
@@ -1120,7 +1114,7 @@
     if (code === "no-speech") return "Je n'ai rien entendu. Réessayez, ou écrivez votre question.";
     if (code === "audio-capture") return "Aucun micro détecté sur cet appareil.";
     if (code === "language-not-supported") return "Votre navigateur ne reconnaît pas le français à la voix.";
-    if (local) return "Le micro est bloqué car le site est ouvert comme un simple fichier. Il faut l'ouvrir depuis une adresse web. (code : " + code + ")";
+    if (local) return "Le micro est bloqué car le site est ouvert comme un fichier. Il faut l'ouvrir depuis une adresse web. (code : " + code + ")";
     if (code === "service-not-allowed") return "La reconnaissance vocale est désactivée. Sur Mac ou iPhone, activez Siri et la dictée dans les réglages, ou essayez Chrome. (code : " + code + ")";
     if (code === "not-allowed") return "Le micro est refusé. Autorisez-le pour ce site dans votre navigateur, puis réessayez. (code : " + code + ")";
     if (code === "network") return "Le service de reconnaissance vocale de votre navigateur ne répond pas. Essayez Chrome ou Safari. (code : " + code + ")";
@@ -1243,6 +1237,7 @@
     else panelMsg('<p class="ask-miss">' + micHelp(code) + "</p>");
   }
   function listen() {
+    closeResults();
     var Rec = recognizer(), mode = voiceFlag();
     if (canRecord() && (!Rec || mode === "ok" || mode === "local" || voiceStage !== "idle")) { listenLocal(); return; }
     if (!Rec) return;
@@ -1290,19 +1285,13 @@
   }
   if (!recognizer() && !canRecord()) mic.hidden = true;
   mic.addEventListener("click", listen);
-  open.addEventListener("click", function () { if (panel.hidden) show(); else closePanel(); });
-  document.getElementById("ask-form").addEventListener("submit", function (e) { e.preventDefault(); submit(input.value); });
   panel.addEventListener("click", function (e) {
     if (e.target.closest("[data-voice-ok]")) { voiceStage = "loading"; ensureVoiceModel(recordLocal); return; }
-    var b = e.target.closest("[data-q]");
-    if (b) { input.value = b.dataset.q; submit(b.dataset.q); }
   });
-  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closePanel(); open.focus(); } });
-  document.addEventListener("click", function (e) { if (!panel.hidden && !e.target.closest(".ask") && !e.target.closest("#ask-card")) closePanel(); });
   document.getElementById("ask-card").addEventListener("click", function (e) {
     var c = document.getElementById("ask-card");
     if (e.target.closest("[data-close]")) { c.hidden = true; hush(); }
-    if (e.target.closest("[data-again]")) { c.hidden = true; hush(); window.scrollTo(0, 0); show(); }
+    if (e.target.closest("[data-again]")) { c.hidden = true; hush(); window.scrollTo(0, 0); if (c.dataset.voice) listen(); else show(); }
   });
   window.askParse = parse;
   window.askSubmit = submit;
