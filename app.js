@@ -1474,7 +1474,7 @@ function renderFeed() {
   feed.animate = false;
   if (feed.view === "maj") {
     var rows = [];
-    Object.keys(THEMES).forEach(function (t) { THEMES[t].items.forEach(function (i) { var d = feedDate(i); if (d) rows.push({ i: i, d: d }); }); });
+    Object.keys(THEMES).forEach(function (t) { THEMES[t].items.forEach(function (i) { if (ESSENTIEL.some(function (e) { return e[0] === i.key; })) return; var d = feedDate(i); if (d) rows.push({ i: i, d: d }); }); });
     rows.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
     total = rows.length;
     html = rows.slice(0, limit).map(function (r) { return feedCard(r.i, r.d); }).join("");
@@ -1737,7 +1737,7 @@ function perFrame(fn) {
 
 // --- Rendu
 var keys = Object.keys(THEMES);
-function tabLink(k, title) { return '<a href="#' + k + '" data-tab="' + k + '"><svg class="ic" aria-hidden="true"><use href="#i-' + k + '"/></svg>' + esc(title) + "</a>"; }
+function tabLink(k, title) { return '<a href="#' + k + '" data-tab="' + k + '">' + esc(title) + "</a>"; }
 function renderAll() {
   var typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".tool") ? document.activeElement.dataset.f : null;
   var openKey = chart ? { key: chart.tile.dataset.key, panel: chart.tile.closest("[data-panel]").dataset.panel, view: chart.view, range: chart.range, pick: chart.pick } : null;
@@ -1802,8 +1802,7 @@ function isStuck() { return stage.getBoundingClientRect().top < -1; }
 function backToStage() { if (isStuck()) window.scrollTo(0, window.scrollY + stage.getBoundingClientRect().top); }
 function activate(name) {
   closeChart();
-  document.querySelector(".hint").hidden = name === "comparer" || name === "sources";
-  var here = name === "comparer" ? "#comparer" : location.hash === "#cas-usage" ? "#cas-usage" : "#accueil";
+  var here = name === "comparer" ? "#comparer" : "#accueil";
   document.querySelectorAll(".nav a").forEach(function (l) {
     if (l.getAttribute("href") === here) l.setAttribute("aria-current", "page"); else l.removeAttribute("aria-current");
   });
@@ -1825,7 +1824,7 @@ function route() {
   }
   if (name === "qui") { document.getElementById("qui").scrollIntoView(); return; }
   if (name === "chiffres") { stage.scrollIntoView(); return; }
-  if (name === "cas-usage" || name === "questions") { activate("essentiel"); document.getElementById(name).scrollIntoView(); return; }
+  if (name === "questions") { activate("essentiel"); document.getElementById(name).scrollIntoView(); return; }
   if (THEMES[name] || name === "essentiel") { activate(name); backToStage(); return; }
   activate("essentiel");
   window.scrollTo(0, 0);
